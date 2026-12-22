@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.0 - 2026-12-22
+- Easy, Medium and Hard difficulty on the main menu. Changes enemy numbers, speed and firing, starting tanks, supply drops and points. The daily challenge is always Medium.
+
 ## 0.10.0 - 2026-12-22
 - Missions and stars: three missions per map, stars shown on the map picker, a medal for every new star.
 - Daily challenge: one seeded map and set of conditions per day, with today's best score and two medals for the first clear.
