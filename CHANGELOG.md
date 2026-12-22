@@ -2,6 +2,7 @@
 
 ## 0.13.3 - 2026-12-22
 - Removed the short fanfare that played at the start of every map; the battle music now begins directly with its gentle opening.
+- Waving flag after the game title on the main menu (now on the website too).
 
 ## 0.13.2 - 2026-12-22
 - Music now starts on the very first tap, click or key press anywhere on the page (browsers block sound before that), and plays straight away where the browser allows autoplay.

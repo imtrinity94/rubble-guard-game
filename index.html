@@ -60,6 +60,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #menu>div{width:100%;max-width:420px;margin:auto auto 0}
 @media(max-height:520px){#menu{padding:12px 20px}#menu>div{max-width:600px}#menu #mTitle{font-size:36px;margin-bottom:4px}#menu #mText{margin-bottom:10px}#menu .btn{min-height:44px}#menu .wrap{flex-wrap:nowrap}#menu .wrap .btn{flex:1}}
 #menu h1{font:400 clamp(46px,15vw,76px)/.92 "Saira Stencil One",Impact,sans-serif;margin:0 0 10px;text-wrap:balance}
+#mTitle .flag{display:inline-block;width:.62em;height:.82em;margin-left:.1em;vertical-align:-.04em}#mTitle .flag svg{width:100%;height:100%;display:block;overflow:visible}
 #menu p{margin:0 0 18px;color:#ddd2c7;font-size:17px}
 #menu p:empty{display:none}
 .row{display:flex;gap:10px;margin-top:10px}
@@ -966,6 +967,8 @@ list("gX",[[tankTex.extreme[0],"Your extreme tank","Fires four shells side by si
 list("gX2",[[tankTex.arty[0],"Artillery","Launches a missile over the walls. Watch it fly: it lands on the red circle after 2 seconds, so move out. The blast costs two hits and hurts enemies too. 500 points."],[tankTex.miner[0],"Minelayer","Fast, unarmed, and drops mines. A mine costs two hits. Shoot mines from a distance or lure enemies onto them. 400 points."],[tankTex.bomb[0],"Bomb truck","Marked with a yellow warning sign. Drives to your base and explodes. It takes 15 seconds off the guard. With no guard it destroys the walls, and then the base. 400 points."],[fortIcon,"Fortress","Comes after you destroy five monsters. Three turrets, 16 bullets each. The Extreme clock stops while it is alive. 10,000 points, plus 1,000 for each turret and 30 more seconds."]]);
 list("gFoe",[["ghost","Ghost","Invisible, from map 3 on. You see it only when it fires or when you get close, and by its tracks. 350 points."],["line","Standard","Slow, one hit. 100 points."],["scout","Scout","The fastest tank, one hit. 200 points."],["gunner","Gunner","Fast shells, one hit. 300 points."],["heavy","Heavy","Slowest, but takes four normal hits. 400 points."]].map(r=>[tankTex[r[0]][0],r[1],r[2]]));
 list("gDrop",[["upgrade","Gun upgrade","Raises your gun one level. At level 4 it gives armour instead."],["strike","Air strike","Destroys every enemy on the field."],["armour","Armour","Blocks all hits for 10 seconds."],["fortify","Reinforce","Rebuilds the relay walls in steel for about 17 seconds. In Last stand it rebuilds the stone."],["jam","Jam","Freezes all enemies for 8 seconds."],["tank","Extra tank","Adds one spare tank."],["speed","Speed boost","Makes you about 45% faster until your tank is destroyed, even on the next map. If you already have it, you get 5 seconds of armour."],["angel","Angel tank","A friendly monster tank fights beside you for 30 seconds. If one is already with you, it is repaired instead."],["extreme","Extreme god mode","Ultra-rare: about 1 drop in 50, in any mode. See below."]].map(r=>[dropTex[r[0]],r[1],r[2]]))}
+const FLAG=(()=>{const a="M7 5C12 1 17 1 21.5 5C26 9 31 9 36 5L36 24C31 28 26 28 21.5 24C17 20 12 20 7 24Z",m="M7 5C12 5 17 5 21.5 5C26 5 31 5 35 5L35 24C31 24 26 24 21.5 24C17 24 12 24 7 24Z",b="M7 5C12 9 17 9 21.5 5C26 1 31 1 36 5L36 24C31 20 26 20 21.5 24C17 28 12 28 7 24Z",anim=`<animate attributeName="d" values="${a};${m};${b};${m};${a}" dur="1.4s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>`;
+  return `<span class="flag" aria-hidden="true"><svg viewBox="0 0 40 50"><defs><linearGradient id="flagShade" gradientUnits="userSpaceOnUse" x1="7" y1="0" x2="36" y2="0">${"<stop/>".repeat(9)}</linearGradient></defs><path class="cloth" d="${a}" fill="#f3ece4"/><path class="cloth" d="${a}" fill="url(#flagShade)"/><path class="cloth" d="${a}" fill="none" stroke="#1d1b1a" stroke-width="1.4" stroke-linejoin="round"/><rect x="3.4" y="2" width="3.6" height="47" rx="1.4" fill="#8a5a2e" stroke="#3b2a19" stroke-width="1"/><rect x="4.2" y="3" width="1" height="45" fill="#c08a52"/><circle cx="5.2" cy="2.4" r="2.6" fill="#a8763f" stroke="#3b2a19" stroke-width="1"/></svg></span>`})();
 const diffUI=m=>{$("diff").hidden=m!=="title";for(const b of $("diff").children)b.setAttribute("aria-pressed",b.dataset.d===(store.diff||"medium"))};
 const starStr=n=>{const b=(store.stars||{})["m"+n]||0,c=(b&1)+(b>>1&1)+(b>>2&1);return "★".repeat(c)+(c<3?`<span class="e">${"★".repeat(3-c)}</span>`:"")};
 function menu(){
@@ -976,7 +979,7 @@ function menu(){
     pause:["Paused",D().name+" difficulty. Enemies carrying a light drop supplies when destroyed.","Resume"],
     clear:["Map cleared",`Score ${G.score.toLocaleString()}.`+(G.stars&&G.stars.fresh?` +${G.stars.fresh} medal${G.stars.fresh>1?"s":""}.`:""),"Next map"],
     over:[G.relay?"Out of tanks":"Relay lost",`You reached ${G.horde?"wave":"map"} ${G.stage} with ${G.score.toLocaleString()} points.`+best,G.horde?"Try again":"Try map "+G.stage+" again"]}[m];
-  $("mTitle").textContent=h;$("mText").textContent=p;$("mGo").textContent=b;$("mQuit").hidden=m==="title";diffUI(m);$("mHorde").hidden=$("mGod").hidden=$("mAngel").hidden=$("mDaily").hidden=$("mGarage").hidden=m!=="title";
+  $("mTitle").textContent=h;if(m==="title")$("mTitle").insertAdjacentHTML("beforeend",FLAG);$("mText").textContent=p;$("mGo").textContent=b;$("mQuit").hidden=m==="title";diffUI(m);$("mHorde").hidden=$("mGod").hidden=$("mAngel").hidden=$("mDaily").hidden=$("mGarage").hidden=m!=="title";
   const ms=$("mStars");ms.textContent="";const list=m==="clear"&&G.stars?G.stars.ms:m==="pause"&&!G.daily&&!G.horde?missions(G.stage,true):null;
   if(list){for(const [t,ok] of list){const d=document.createElement("div"),i=document.createElement("b");i.textContent=m==="clear"?(ok?"★":"☆"):(ok?"✓":"·");i.className=ok?"ok":"";d.append(i,document.createTextNode(" "+t));ms.append(d)}}ms.hidden=!list;$("mCheat2").hidden=$("mCheat").hidden=m!=="pause";$("mSwap").hidden=document.body.classList.contains("keys");
   $("mFull").hidden=!canFull||document.body.classList.contains("keys");$("mFull").textContent=store.full?"Full screen on":"Full screen off";
@@ -1078,7 +1081,14 @@ addEventListener("gamepadconnected",()=>padMode(true));
 addEventListener("gamepaddisconnected",()=>{const ps=navigator.getGamepads?navigator.getGamepads():[];if(![...ps].some(q=>q&&q.connected))padMode(false)});
 addEventListener("pointerdown",e=>{if(padOn&&e.pointerType==="touch")padMode(false)},true);
 addEventListener("touchstart",()=>{if(padOn)padMode(false)},{capture:true,passive:true});
-function frame(now){pollPad();
+// the title flag: a ripple runs from the pole to the free end, with the folds shaded as they pass
+function waveFlag(now){
+  const s=document.querySelector("#mTitle .flag svg");if(!s)return;
+  const t=now/1000,ph=u=>u*7-t*6,top=[],bot=[];
+  for(let i=0;i<=14;i++){const u=i/14,p=ph(u),amp=u*3,x=(7+u*29-u*u*(1+Math.sin(p))).toFixed(1);top.push(x+" "+(5+Math.sin(p)*amp).toFixed(1));bot.unshift(x+" "+(24+Math.sin(p-.45)*amp*.85).toFixed(1))}
+  const d="M"+top.join("L")+"L"+bot.join("L")+"Z";s.querySelectorAll(".cloth").forEach(e=>e.setAttribute("d",d));
+  s.querySelectorAll("stop").forEach((e,i)=>{const u=i/8,c=Math.cos(ph(u))*Math.min(1,u*4);e.setAttribute("offset",u);e.setAttribute("stop-color",c>0?"#2a221c":"#ffffff");e.setAttribute("stop-opacity",(Math.abs(c)*(c>0?.32:.18)).toFixed(2))})}
+function frame(now){pollPad();if(G.mode==="title"&&!$("menu").hidden)waveFlag(now);
   requestAnimationFrame(frame);acc+=Math.min(100,now-last);last=now;
   const live=G.mode==="play"||G.mode==="title"&&!calm;let n=0;
   while(acc>=16.66){acc-=16.66;if(live&&(G.mode==="play"||G.mode==="title")&&n++<5)step()}
