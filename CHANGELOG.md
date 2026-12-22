@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 - 2026-12-22
+- Ice (slide) and mud (slow) patches from map 3.
+- Bridges across water, destroyed by explosions; tanks on a broken bridge sink.
+- Ghost tanks: invisible until they fire or you get close.
+- Prisoner sheds: rescue them and bring them to base for points and extra tanks.
+- Night maps lit only by headlights, gunfire and fires; rain and sandstorm maps.
+- Bluetooth and USB game controller support; on-screen controls hide while a controller is in use.
+
 ## 0.8.2 - 2026-12-22
 - New Fortress look: army green armour with tracks, riveted skirts, a spiked ram, glowing exhausts and twin-barrel turrets.
 
