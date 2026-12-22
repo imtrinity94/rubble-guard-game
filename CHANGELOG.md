@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2 - 2026-12-22
+- Music now starts on the very first tap, click or key press anywhere on the page (browsers block sound before that), and plays straight away where the browser allows autoplay.
+- A small "Tap anywhere for music" note shows on the main menu until sound is on.
+
 ## 0.13.1 - 2026-12-22
 - Battle music is slower (116 bpm, monster theme 130) and lighter: softer kick and bass, gentler pumping, no hi-hat ticking, smoother arpeggios.
 - The battle theme now starts gently, with no drums or bass for its first 8 bars.

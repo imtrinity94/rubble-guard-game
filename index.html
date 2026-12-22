@@ -15,6 +15,7 @@ body{background:var(--ground);color:var(--ink);font:500 16px/1.4 "Saira Semi Con
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#soundHint{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none;font:600 13px system-ui,sans-serif;color:#f3e6c4;background:rgba(20,18,12,.78);border:1px solid rgba(243,230,196,.25);padding:6px 12px;border-radius:999px}#soundHint[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -504,6 +505,12 @@ function music(){
   if(M.at<ac.currentTime-.3)M.at=ac.currentTime+.05;
   while(M.at<ac.currentTime+.32){playStep(M.bus,want,M.i++,M.at);M.at+=15/SONGS[want].bpm}}
 setInterval(music,60);
+/* browsers keep sound off until the first touch, click or key press: start it on the very first one, anywhere */
+const soundHint=document.createElement("div");soundHint.id="soundHint";soundHint.textContent="\u{1F50A} Tap anywhere for music";soundHint.hidden=true;document.body.appendChild(soundHint);
+const firstTouch=()=>{if(!ac||ac.state!=="running")wake()};
+["pointerdown","touchstart","keydown","mousedown"].forEach(ev=>addEventListener(ev,firstTouch,{capture:true,passive:true}));
+wake();if(ac&&ac.onstatechange===null)ac.onstatechange=()=>{};
+setInterval(()=>{soundHint.hidden=!(store.music&&G.mode==="title"&&(!ac||ac.state!=="running"))},300);
 
 /* ============ game state ============ */
 const G={mode:"title",demo:true,stage:1,score:0,lives:3,level:0,grid:new Uint8Array(GW*GH),wear:new Uint8Array(GW*GH),horde:false,god:false,trees:[],tanks:[],shells:[],fx:[],drops:[],queue:[],t:0,shake:0};
@@ -1086,7 +1093,7 @@ function boot(d){
   requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({run:G.mode==="title"||G.mode==="over"?null:run}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-window.rubble={makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
+window.rubble={getAc:()=>ac,makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
 }
 </script>
 </body>
