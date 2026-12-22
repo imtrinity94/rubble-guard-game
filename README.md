@@ -1,0 +1,23 @@
+# Rubble Guard
+
+A free top-down tank game for phones and computers. Defend your base, collect powers, and survive the Fortress.
+
+![Rubble Guard](docs/social-preview.png)
+
+## Play modes
+
+- **Maps:** eight maps that get harder.
+- **Last stand:** level 4 gun and stone walls against endless waves.
+- **God mode:** a monster tank with three guns, against an enemy monster at the end of every wave.
+- **Extreme god mode:** an ultra-rare drop, with artillery, minelayers, bomb trucks and the Fortress.
+
+## Controls
+
+- **Phone:** direction pad and fire button. Their sides can be swapped in the menu.
+- **Computer:** arrow keys or WASD, Space to fire, P to pause.
+
+## Run it
+
+The game is one file with no build step. Open `index.html` in a browser.
+
+All art, maps and music are original. See [CHANGELOG.md](CHANGELOG.md) for versions.

@@ -1,0 +1,50 @@
+# Changelog
+
+## 0.7.1 - 2026-12-21
+- Only one artillery gun at a time, at least 25 seconds between guns, and slower firing.
+- Missiles are now small cartoon rockets with a lighter smoke trail.
+
+## 0.7.0 - 2026-12-21
+- Speed boost power: about 45% faster until the tank is destroyed, kept between maps.
+- Artillery now launches a visible missile that flies to the red circle.
+- Bomb trucks carry a yellow warning sign instead of a red circle.
+
+## 0.6.0 - 2026-12-21
+- Extreme god mode is now a long fight: monsters keep returning, get tougher, come in pairs, and add time when destroyed.
+- New in Extreme: artillery, minelayers and mines, bomb trucks, and the three-turret Fortress.
+- God mode: an enemy monster tank arrives at the end of every wave.
+- The status bar shows the time left in Extreme.
+
+## 0.5.0 - 2026-12-21
+- Extreme god mode: an ultra-rare drop in any mode. Four double-damage shells and a platinum base guard for 90 seconds.
+- Enemy monster tank that arrives with it, takes six bullets and can use every power.
+- Original background music with a start jingle, a march and a monster tank theme, and its own on/off button.
+- Monster tanks now take six hits whatever gun is used against them.
+
+## 0.4.0 - 2026-12-21
+- God mode: monster tank with three double-damage shells that crushes brick and takes six hits.
+- Titanium base walls that cannot be broken for 50 seconds, then turn to stone.
+- In God mode, enemies can collect gun upgrades and no other power.
+- Separate best score for God mode.
+
+## 0.3.1 - 2026-12-21
+- Full power cheat button on the pause screen.
+- Cheat code: more time between presses, and a message halfway through to show it is working.
+
+## 0.3.0 - 2026-12-21
+- The battlefield is now sized to the screen in portrait, landscape and on foldables.
+- Full screen on supported phones, with an on/off button in the menu.
+- In landscape the controls sit over the battlefield instead of beside it.
+- Level 4 gun fires two shells side by side, each with double damage.
+
+## 0.2.0 - 2026-12-21
+- Last stand mode: level 4 gun, stone relay walls, endless waves of up to 12 enemies at once, separate best score.
+- Guide screen with all tank levels, enemy types and powers.
+- Each gun level now has its own tank design, and the gun level shows during play.
+- Cheat code for full power. Cheated games do not count towards the best score.
+- Fixed: reinforced relay walls could trap a tank, and your own level 4 shells could break them.
+
+## 0.1.0 - 2026-12-21
+- First playable version: eight maps, four enemy types, six supply drops.
+- Touch pad and fire button with swappable sides, keyboard controls, portrait and landscape layouts.
+- Procedural artwork, explosions and sound; best score and unlocked maps saved in the browser.
