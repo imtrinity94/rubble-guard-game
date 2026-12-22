@@ -806,7 +806,7 @@ function take(d){
     // two more upgrades after level 4 make a monster tank, until it is destroyed (not in Last stand or God mode)
     else if(h&&!mon()&&!G.horde&&++G.ups>=2){G.mon=true;G.ups=0;h.hp=MONSTER_HP;h.armour=180;say("Monster tank");sfx("big");if(!calm)G.shake=8}
     else if(h){h.armour=400;if(mon())h.hp=MONSTER_HP}}
-  if(k==="strike"){G.plane={t:0,max:56,y:H*(.25+Math.random()*.4),dir:Math.random()<.5?1:-1};G.strikeDue=26;sfx("jet")}
+  if(k==="strike"){G.plane={t:0,max:70,y:H*(.25+Math.random()*.4),dir:Math.random()<.5?1:-1};G.strikeDue=33;sfx("jet")}
   if(k==="armour"&&h)h.armour=600;if(k==="jam")G.jam=480;if(k==="tank"&&!G.demo)G.lives++;
   if(k==="fortify")fortify();if(k==="extreme")goExtreme();if(k==="angel")callAngel();if(k==="hover"&&h)G.hover=1800;if(k==="speed"&&h){if(G.fast)h.armour=Math.max(h.armour,300);G.fast=true;h.speed=FAST*(1+.06*up("engine"))}hud()}
 // the angel: a friendly monster tank
@@ -913,7 +913,7 @@ function steal(t,d){
   if(k==="upgrade"||k==="extreme")t.hp=t.max;if(k==="armour"||k==="extreme")t.armour=600;
   if(k==="speed")t.speed=2.4;if(k==="hover")t.hover=1800;if(k==="jam")G.frozen=240;if(k==="tank")for(let i=0;i<3;i++)G.queue.unshift("line");
   if(k==="fortify"){if(G.titan)G.titan=Math.max(1,G.titan-1200);else{G.fort=0;ringWalls(BRICK)}}
-  if(k==="strike"){G.plane={t:0,max:56,y:H*(.25+Math.random()*.4),dir:Math.random()<.5?1:-1,foe:true};sfx("jet")}if(k==="strike"&&h&&!h.armour){if((h.hp-=3)>0){h.flash=10;boom(h.x,h.y)}else killTank(h)}hud()}
+  if(k==="strike"){G.plane={t:0,max:70,y:H*(.25+Math.random()*.4),dir:Math.random()<.5?1:-1,foe:true};sfx("jet")}if(k==="strike"&&h&&!h.armour){if((h.hp-=3)>0){h.flash=10;boom(h.x,h.y)}else killTank(h)}hud()}
 function fortify(){if(G.titan&&!G.god){G.titan=Math.min(XT,G.titan+1200)}else if(G.god){G.titan=Math.max(G.titan,TITAN_TIME);ringWalls(TITAN)}else if(G.horde)ringWalls(STONE);else{G.fort=1000;ringWalls(STEEL)}}
 // cheat: directions 0 up, 1 right, 2 down, 3 left, then "f" for fire
 const CODE=[0,0,2,2,3,1,"f"];let typed=[],typedAt=0;

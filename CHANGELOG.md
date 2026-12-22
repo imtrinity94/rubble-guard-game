@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.1 - 2026-12-22
+- The air strike jet flies 20% slower; the bombs still land as it passes the middle of the field.
+
 ## 0.17.0 - 2026-12-22
 - Air strike: a small jet now flies across the field and the bombs land as it passes over. The enemy monster's stolen strike comes in a red jet.
 - Mode buttons (Last stand, God mode, Angel mode, Daily challenge, Garage) show their tank, with a small "i" that explains each one.
