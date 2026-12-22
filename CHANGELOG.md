@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 - 2026-12-22
+- Music rebuilt in two styles. Synth action for normal battles, with a darker version while an enemy monster tank is out. Cinematic war theme for the Fortress and Extreme god mode, and a softer version on the main menu.
+- Start and map-cleared tunes in the synth style; game-over tune in the cinematic style.
+- Full-length version of the main theme, "Hold the Yard" (2:26), in music/, with the script that renders it.
+
 ## 0.12.0 - 2026-12-22
 - New original soundtrack: a 24-bar main theme with a hook, a major-key bridge and a harmonised reprise; a new monster and Fortress theme; new start, map-cleared and game-over tunes.
 - Richer sound: detuned lead with vibrato, chord pads, bass, drums with snare rolls, timpani, echo and reverb.
