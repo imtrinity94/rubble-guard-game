@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1 - 2026-12-22
+- The angel tank can no longer damage the walls around your base, or the base.
+
 ## 0.8.0 - 2026-12-22
 - Angel mode: a friendly monster tank fights beside you for the whole game, with double points while it lives. Rescue its wreck once per map.
 - Angel tank power: a friendly monster tank joins you for 30 seconds, in any mode.

@@ -464,7 +464,8 @@ function hitWall(s){
   let broke=0,rang=0,worn=0;const deep=s.steel?2:1,c=px?Math.round(s.y/Q):Math.round(s.x/Q);
   for(let d=0;d<deep;d++)for(let o=-2;o<2;o++){
     const i=px?ci+px*d:c+o,j=px?c+o:cj+py*d,v=at(i,j);
-    if(v===BRICK||v===STEEL&&s.steel&&!(s.hero&&inRing(i,j))){G.grid[j*GW+i]=0;broke++;if(Math.random()<.7)chips(i*Q+8,j*Q+8,2,["#a4472a","#c86a40","#6f2f1d","#8d8072"])}else if(v===STEEL||v===TITAN)rang=1;else if(v===STONE&&d===0){rang=1;if(!s.hero){if((G.wear[j*GW+i]+=s.dmg)>=6){G.grid[j*GW+i]=0;chips(i*Q+8,j*Q+8,3,["#a39d94","#6b665f"])}worn=1}}}
+    const spare=s.from&&s.from.friend&&inRing(i,j); // the angel never damages the base walls
+    if(!spare&&(v===BRICK||v===STEEL&&s.steel&&!(s.hero&&inRing(i,j)))){G.grid[j*GW+i]=0;broke++;if(Math.random()<.7)chips(i*Q+8,j*Q+8,2,["#a4472a","#c86a40","#6f2f1d","#8d8072"])}else if(v===STEEL||v===TITAN||spare&&v===BRICK)rang=1;else if(v===STONE&&d===0){rang=1;if(!s.hero){if((G.wear[j*GW+i]+=s.dmg)>=6){G.grid[j*GW+i]=0;chips(i*Q+8,j*Q+8,3,["#a39d94","#6b665f"])}worn=1}}}
   if(worn)paintWalls(fx-64,fy-64,128,128);
   if(broke){paintWalls(fx-64,fy-64,128,128);puff(fx,fy,4,dust,14);sfx("brick");for(let i=0;i<3;i++){gg.fillStyle=pick(["#7d3a24","#54291b"]);gg.fillRect(fx+rnd(-26,26),fy+rnd(-26,26),rnd(2,6),rnd(2,5))}}
   else if(s.hero&&(rang||hit===-1))sfx("steel");
