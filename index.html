@@ -230,7 +230,7 @@ const srand=seed=>()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
 const HORDE_MAP=[".......",".......",".##..T.",".#..TT.","....T..","..S...#",".......","~~..##.","~~.....","....S..",".##....",".#...#.","...T...","..TT...","......."];
 const KINDS={
   hero:  {hull:"#9db04f",dark:"#4c5a22",lite:"#dbe89a",mark:"#f3ece4"},
-  angel: {hull:"#e9e2cf",dark:"#7a6a3e",lite:"#fffaf0",mark:"#f2c24e",speed:2.4,hp:6,shell:10.5,pts:0},
+  angel: {hull:"#e9e2cf",dark:"#7a6a3e",lite:"#fffaf0",mark:"#f2c24e",speed:2.4,hp:6,shell:13.5,pts:0},
   monster:{hull:"#5d6b38",dark:"#23290f",lite:"#b9c77c",mark:"#ff8a3c"},
   extreme:{hull:"#8f9db3",dark:"#333d4f",lite:"#eef4ff",mark:"#ff8a3c"},
   boss:  {hull:"#7d1f1a",dark:"#2a0b09",lite:"#d4695a",mark:"#ffd27a",speed:1.5,hp:6,shell:10.5,pts:2500},
@@ -751,7 +751,7 @@ function shoot(t){
   if(t.cool>0||G.shells.filter(s=>s.from===t).length>max-off.length)return;
   t.cool=t.hero?14:20;t.recoil=6;if(t.kind==="ghost")t.seen=50;
   const x=t.x+DX[t.dir]*30,y=t.y+DY[t.dir]*30;
-  for(const o of off)G.shells.push({x:x+DY[t.dir]*o,y:y+DX[t.dir]*o,dmg:god||lv===3?2:1,dir:t.dir,v:t.hero?(lv?11.5:8.5)*(1+.08*up("powder")):Math.max(KINDS[t.kind].shell,lv?10.5:0)*(mine(t)?1:D().shell),from:t,hero:mine(t),steel:god||lv>=3});
+  for(const o of off)G.shells.push({x:x+DY[t.dir]*o,y:y+DX[t.dir]*o,dmg:god||lv===3?2:1,dir:t.dir,v:t.hero?(lv?14.5:11)*(1+.08*up("powder")):Math.max(KINDS[t.kind].shell,lv?10.5:0)*(mine(t)?1:D().shell),from:t,hero:mine(t),steel:god||lv>=3});
   G.fx.push({img:fire,add:1,x:x+DX[t.dir]*8,y:y+DY[t.dir]*8,r:16,gr:1,life:7,max:7});puff(x,y,2,smoke,8);if(t.hero)sfx("shot")}
 function puff(x,y,n,img,r){for(let i=0;i<n;i++)G.fx.push({img,x:x+rnd(-r,r),y:y+rnd(-r,r),vx:rnd(-.5,.5),vy:rnd(-.9,.1),r:rnd(r*.7,r*1.4),gr:.5,life:rnd(18,40),max:40})}
 function chips(x,y,n,cols){for(let i=0;i<n;i++){const a=rnd(6.28),v=rnd(1,5.5);G.fx.push({chip:pick(cols),x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:rnd(2,7),rot:rnd(6),life:rnd(18,42),max:42})}}

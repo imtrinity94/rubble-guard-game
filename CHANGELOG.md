@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.2 - 2026-12-22
+- Your shells fly about 30% faster at every gun level (level 1: 8.5 to 11; level 2 and up, including monster and extreme tanks: 11.5 to 14.5). The angel tank's shells are faster too. Enemy shells are unchanged.
+
 ## 0.17.1 - 2026-12-22
 - The air strike jet flies 20% slower; the bombs still land as it passes the middle of the field.
 
