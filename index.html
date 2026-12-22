@@ -423,37 +423,80 @@ function sfx(kind){
   if(kind==="win")[330,440,550,660].forEach((f,i)=>tone("triangle",f,f,.2,.2,i*.13));
 }
 
-/* ============ music (original tunes, played live as 8-bit style voices) ============ */
-const _=null,SONGS={
-  march:{bpm:138,
-    lead:[0,_,0,7,_,5,3,_, 5,_,3,2,_,-2,2,_, 3,_,3,10,_,8,7,_, 8,_,7,5,7,_,_,_, 12,_,12,10,_,8,7,_, 8,_,5,3,_,5,7,_, 3,_,2,0,_,-1,0,2, 0,_,_,-5,0,_,_,_],
-    bass:[0,-2,3,-5,0,-4,-5,0],third:[3,2,7,4,3,5,4,3],gallop:[1,0,0,1,1,0,1,0]},
-  boss:{bpm:156,
-    lead:[0,_,1,0,_,_,6,_, 5,_,1,0,_,_,_,_, 0,_,1,0,_,8,7,_, 6,5,_,1,0,_,_,_],
-    bass:[0,0,-4,-2],third:[3,3,1,1],gallop:[1,1,0,1,1,1,0,1]}};
-const JINGLES={start:[0,0,7,_,5,8,7,12,_,12],over:[7,_,3,_,2,_,-1,_,0]};
+/* ============ music: original score, synthesised live ============
+   Main theme "Hold the Yard": D minor march, 132 bpm, 24 bars.
+   A hook (bars 1-8), a broad major-key bridge (9-16), then the hook again with harmony and a counter line.
+   Boss theme "Iron Tide": D phrygian, 152 bpm, 8 bars of driving 16ths.
+   Melodies are written bar by bar as "semitone/length" in 16th notes, counted from D; r is a rest. */
+const SCALE=[0,2,3,5,7,8,10];
+const bar=(m,ch,f={})=>({mel:m.split(" ").map(x=>{const [n,l]=x.split("/");return [n==="r"?null:+n,+l]}),ch,...f});
+const HOOK=[bar("0/2 0/1 0/1 7/6 3/3 0/3",[[0,"m"]],{timp:1}),bar("5/3 3/1 2/2 -2/2 0/8",[[5,"m"]]),bar("3/2 3/1 3/1 10/6 7/3 3/3",[[3,"M"]]),bar("8/3 7/1 5/2 2/2 7/8",[[7,"M"]],{roll:1}),
+  bar("0/2 0/1 0/1 7/6 3/3 0/3",[[0,"m"]]),bar("5/3 3/1 2/2 -2/2 0/8",[[5,"m"]]),bar("12/4 10/2 8/2 7/4 3/4",[[8,"M"]]),bar("5/2 2/2 -1/4 0/8",[[7,"M"],[0,"m"]],{roll:1})];
+const MUSIC_BRIDGE=[bar("7/8 8/4 10/4",[[3,"M"]],{timp:1,arp:1}),bar("12/12 10/4",[[8,"M"]],{arp:1}),bar("8/8 7/4 5/4",[[5,"m"]],{arp:1}),bar("7/16",[[7,"M"]],{arp:1,roll:1}),
+  bar("8/8 10/4 12/4",[[8,"M"]],{arp:1}),bar("15/12 14/4",[[3,"M"],[10,"M"]],{arp:1}),bar("12/4 10/4 8/4 7/4",[[8,"M"],[5,"m"]],{arp:1}),bar("7/12 r/4",[[7,"M"]],{arp:1,roll:1,fill:1})];
+const SONGS={
+  march:{bpm:132,beat:"march",bars:[...HOOK,...MUSIC_BRIDGE,...HOOK.map((b,i)=>({...b,harm:1,arp:1,timp:i%4===0}))]},
+  boss:{bpm:152,beat:"drive",bars:[bar("0/3 1/1 0/2 r/2 7/4 6/4",[[0,"m"]],{timp:1}),bar("5/2 3/2 1/2 0/2 1/8",[[1,"M"]]),bar("0/3 1/1 0/2 r/2 8/4 7/4",[[0,"m"]]),bar("10/2 8/2 7/2 6/2 7/8",[[5,"m"]],{roll:1}),
+    bar("12/4 11/4 10/4 8/4",[[10,"M"]],{harm:1}),bar("7/6 8/2 7/8",[[8,"M"]],{harm:1}),bar("0/2 0/2 1/2 0/2 3/2 1/2 0/2 -2/2",[[0,"m"]],{harm:1}),bar("-1/8 0/8",[[7,"M"],[0,"m"]],{roll:1,fill:1})]}};
+for(const k in SONGS)for(const b of SONGS[k].bars){let p=0;b.at={};for(const [n,l] of b.mel){if(n!==null)b.at[p]=[n,l];p+=l}}
 const hz=n=>293.66*Math.pow(2,n/12);
-function voice(c,out,type,f,t,len,v){const o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(v,t+.008);a.gain.setValueAtTime(v*.8,t+len*.6);a.gain.linearRampToValueAtTime(.0001,t+len);o.connect(a).connect(out);o.start(t);o.stop(t+len+.02)}
-function drum(c,out,buf,t,hi,v){const n=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain(),d=hi?.05:.13;n.buffer=buf;b.type=hi?"highpass":"bandpass";b.frequency.value=hi?6500:1500;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(b).connect(a).connect(out);n.start(t,Math.random()*.5,d)}
-function playStep(c,out,buf,song,i,t){
-  const s=SONGS[song],len=30/s.bpm,n=s.lead.length,k=i%n,bar=k>>3,b=k&7,again=(i/n|0)%2,l=s.lead[k],root=s.bass[bar];
-  if(l!==_){let hold=1;while(hold<4&&s.lead[(k+hold)%n]===_)hold++;voice(c,out,"square",hz(l+12),t,len*hold*.88,.16);if(again)voice(c,out,"square",hz(l),t,len*hold*.88,.07)}
-  if(s.gallop[b])voice(c,out,"triangle",hz(root-24+(b===6?12:0)),t,len*.85,.42);
-  if(again&&b%2)voice(c,out,"square",hz(root+(b%4===1?s.third[bar]:7)),t,len*.4,.045);
-  if(b===0||b===4&&song==="boss")voice(c,out,"sine",62,t,.11,.5);
-  if(b===2||b===6||bar%4===3&&b===7)drum(c,out,buf,t,false,.3);drum(c,out,buf,t,true,b%2?.04:.08)}
+// a diatonic third below, for the harmony line
+const third=n=>{const o=Math.floor(n/12),d=((n%12)+12)%12;let i=SCALE.indexOf(d);if(i<0)return n-3;i-=2;const oo=i<0?o-1:o;return SCALE[(i+7)%7]+12*oo};
+const triad=(r,q)=>[r,r+(q==="m"?3:4),r+7];
+function makeVerb(c){const L=c.sampleRate*2.2,b=c.createBuffer(2,L,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}return b}
+let verbBuf=null,musicNoise=null;
+function makeBus(c){
+  if(!musicNoise||musicNoise.sampleRate!==c.sampleRate){musicNoise=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=musicNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;verbBuf=makeVerb(c)}
+  const out=c.createGain(),comp=c.createDynamicsCompressor(),verb=c.createConvolver(),vs=c.createGain(),dl=c.createDelay(1),fb=c.createGain(),df=c.createBiquadFilter(),ds=c.createGain(),lead=c.createGain();
+  out.gain.value=.34;comp.threshold.value=-16;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.2;out.connect(comp).connect(c.destination);
+  verb.buffer=verbBuf;vs.gain.value=.22;vs.connect(verb).connect(out);
+  dl.delayTime.value=.34;fb.gain.value=.26;df.type="lowpass";df.frequency.value=2400;ds.gain.value=.16;lead.connect(out);lead.connect(vs);lead.connect(ds).connect(dl).connect(df).connect(fb).connect(dl);df.connect(out);
+  return {c,out,verb:vs,lead}}
+function env(g,t,v,a,len,rel){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(v*.72,t+a,len*.4+.02);g.gain.setTargetAtTime(.0001,t+len,rel)}
+function osc(c,type,f,t,end,det=0){const o=c.createOscillator();o.type=type;o.frequency.value=f;o.detune.value=det;o.start(t);o.stop(end);return o}
+// lead: two detuned pulse voices with delayed vibrato, a soft filter and a little brass bite on the attack
+function lead(B,n,t,len,v,soft){const c=B.c,f=hz(n+12),g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.Q.value=2;lp.frequency.setValueAtTime(soft?1400:1200,t);lp.frequency.linearRampToValueAtTime(soft?1800:3600,t+.04);lp.frequency.setTargetAtTime(soft?1500:2600,t+.05,.15);
+  env(g,t,v,.012,len,.07);const end=t+len+.5,a=osc(c,soft?"triangle":"square",f,t,end,-7),b=osc(c,soft?"sine":"sawtooth",f,t,end,7);
+  if(len>.28){const l=osc(c,"sine",5.6,t,end),lg=c.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.012,t+.25);l.connect(lg);lg.connect(a.frequency);lg.connect(b.frequency)}
+  a.connect(lp);b.connect(lp);lp.connect(g).connect(soft?B.out:B.lead);if(soft)g.connect(B.verb)}
+function bass(B,n,t,len,v){const c=B.c,g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=780;lp.Q.value=5;env(g,t,v,.006,len*.8,.05);
+  osc(c,"sawtooth",hz(n-24),t,t+len+.3).connect(lp);osc(c,"sine",hz(n-36),t,t+len+.3).connect(lp);lp.connect(g).connect(B.out)}
+function pad(B,notes,t,len){const c=B.c;for(const n of notes){const g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1300;env(g,t,.019,.25,len,.35);
+  for(const d of [-9,9])osc(c,"sawtooth",hz(n-12),t,t+len+1.5,d).connect(lp);lp.connect(g);g.connect(B.out);g.connect(B.verb)}}
+function noise(B,t,dur,type,freq,v,q=1){const c=B.c,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=musicNoise;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(B.out);s.start(t,Math.random()*.5,dur+.02);return g}
+function kick(B,t,v=.9){const c=B.c,o=osc(c,"sine",150,t,t+.4),g=c.createGain();o.frequency.exponentialRampToValueAtTime(42,t+.16);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);o.connect(g).connect(B.out)}
+function snare(B,t,v=.45){noise(B,t,.16,"bandpass",1900,v,.8).connect(B.verb);const c=B.c,o=osc(c,"triangle",190,t,t+.12),g=c.createGain();g.gain.setValueAtTime(v*.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g).connect(B.out)}
+function hat(B,t,v){noise(B,t,.04,"highpass",7500,v)}
+function timp(B,t){const c=B.c,o=osc(c,"sine",88,t,t+1.4),g=c.createGain();o.frequency.exponentialRampToValueAtTime(70,t+.5);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(g);g.connect(B.out);g.connect(B.verb);noise(B,t,.2,"lowpass",400,.4)}
+// one 16th-note step of a song
+function playStep(B,song,i,t){
+  const S=SONGS[song],u=15/S.bpm,b=S.bars[(i>>4)%S.bars.length],s=i&15,ch=b.ch[s<8||b.ch.length<2?0:1],root=ch[0];
+  const e=b.at[s];if(e){lead(B,e[0],t,e[1]*u*.92,.13);if(b.harm)lead(B,third(e[0]),t,e[1]*u*.92,.07,1)}
+  if(s===0||s===8&&b.ch.length>1)pad(B,triad(root,ch[1]),t,(b.ch.length>1?8:16)*u);
+  if(s===0&&b.timp)timp(B,t);
+  if(S.beat==="march"){
+    const bl={0:[0,3],3:[0,1],4:[0,2],6:[12,2],8:[0,3],11:[0,1],12:[7,2],14:[12,2]}[s];if(bl)bass(B,root+bl[0],t,bl[1]*u,.3);
+    if(s===0||s===8||b.fill&&s===14)kick(B,t);if(s===4||s===12)snare(B,t);if(b.roll&&s>=12)snare(B,t,.18+.06*(s-12));if(s%2===0)hat(B,t,s%4===0?.05:.03);
+    if(b.arp&&s%2===0){const tri=triad(root,ch[1]);lead(B,tri[(s>>1)%3]+12,t,u*1.6,.03,1)}}
+  else{
+    bass(B,root+(s%4===2?12:0),t,u*.9,.26);if(s%4===0)kick(B,t,1);if(s===4||s===12)snare(B,t,.5);if(b.roll&&s>=10&&s%2===0)snare(B,t,.25);hat(B,t,s%2?.025:.045);
+    if(b.harm&&s%4===0)lead(B,triad(root,ch[1])[s>>2&1?1:2]+12,t,u*3,.04,1)}}
+// short tunes: start fanfare, map cleared, game over
+const JINGLES={start:{bpm:132,n:[[0,2],[0,1],[0,1],[7,6],[3,3],[0,3],[7,4],[12,12]],ch:[0,"m"],end:"M"},clear:{bpm:150,n:[[0,1],[4,1],[7,1],[12,5],[11,2],[12,6]],ch:[0,"M"]},over:{bpm:84,n:[[7,4],[5,4],[3,4],[2,4],[0,16]],ch:[0,"m"]}};
 const M={song:null,i:0,at:0,bus:null};
-function jingle(name){if(!ac||!store.music||G.demo)return;stopMusic();const b=M.bus=bus(),d=name==="start"?.1:.17;JINGLES[name].forEach((n,i)=>{if(n!==_){voice(ac,b,"square",hz(n+12),ac.currentTime+.05+i*d,d*1.3,.18);voice(ac,b,"triangle",hz(n-12),ac.currentTime+.05+i*d,d*1.3,.35)}});M.wait=ac.currentTime+JINGLES[name].length*d+.25}
-function bus(){const b=ac.createGain();b.gain.value=.32;b.connect(ac.destination);return b}
-function stopMusic(){if(M.bus){const b=M.bus;b.gain.setTargetAtTime(0,ac.currentTime,.04);setTimeout(()=>b.disconnect(),300)}M.bus=null;M.song=null}
-// called often: keeps about a quarter second of notes queued ahead
+function playJingle(B,name,t){const J=JINGLES[name],u=15/J.bpm;let p=0;timp(B,t);pad(B,triad(J.ch[0],J.ch[1]),t,J.n.reduce((a,x)=>a+x[1],0)*u);
+  for(const [n,l] of J.n){lead(B,n,t+p*u,l*u*.92,.15);if(name!=="over")lead(B,third(n),t+p*u,l*u*.92,.06,1);if(name==="start"&&p<16&&p%4===0)snare(B,t+p*u,.3);p+=l}
+  if(name==="start")kick(B,t+p*u-12*u);return p*u}
+function jingle(name){if(!ac||!store.music||G.demo)return;stopMusic();const B=M.bus=makeBus(ac);M.wait=ac.currentTime+.05+playJingle(B,name,ac.currentTime+.05)+.3}
+function stopMusic(){if(M.bus){const o=M.bus.out;o.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>o.disconnect(),400)}M.bus=null;M.song=null}
+// called often: keeps about a third of a second of notes queued ahead
 function music(){
-  if(!ac||!noiseBuf)return;const want=store.music&&G.mode==="play"&&!G.endIn?(G.fortress||G.tanks.some(t=>t.kind==="boss")?"boss":"march"):null;
+  if(!ac)return;const want=store.music&&G.mode==="play"&&!G.endIn?(G.fortress||G.tanks.some(t=>t.kind==="boss")?"boss":"march"):null;
   if(!want){if(M.song)stopMusic();return}
   if(ac.currentTime<(M.wait||0))return;
-  if(M.song!==want){stopMusic();M.bus=bus();M.song=want;M.i=0;M.at=ac.currentTime+.06}
+  if(M.song!==want){stopMusic();M.bus=makeBus(ac);M.song=want;M.i=0;M.at=ac.currentTime+.08}
   if(M.at<ac.currentTime-.3)M.at=ac.currentTime+.05;
-  while(M.at<ac.currentTime+.25){playStep(ac,M.bus,noiseBuf,want,M.i++,M.at);M.at+=30/SONGS[want].bpm}}
+  while(M.at<ac.currentTime+.32){playStep(M.bus,want,M.i++,M.at);M.at+=15/SONGS[want].bpm}}
 setInterval(music,60);
 
 /* ============ game state ============ */
@@ -786,6 +829,7 @@ function finish(){
   if(G.won&&G.daily){const d=store.daily||{};if(d.date!==G.daily)Object.assign(d,{date:G.daily,best:0,done:false});if(!G.cheated&&G.score>d.best)d.best=G.score;if(!d.done&&!G.cheated){d.done=true;store.medals=(store.medals||0)+2;G.dailyMedals=2}else G.dailyMedals=0;store.daily=d}
   if(G.won&&!G.daily&&!G.horde&&!G.cheated){const ms=missions(G.stage,false),key="m"+((G.stage-1)%MAPS.length+1);store.stars=store.stars||{};const had=store.stars[key]||0;let got=0;ms.forEach((x,i)=>{if(x[1])got|=1<<i});const fresh=got&~had;G.stars={ms,fresh:[0,1,2].filter(i=>fresh>>i&1).length};store.stars[key]=had|got;store.medals=(store.medals||0)+G.stars.fresh}
   if(!G.won&&G.daily){const d=store.daily||{};if(d.date!==G.daily)Object.assign(d,{date:G.daily,best:0,done:false});if(!G.cheated&&G.score>d.best)d.best=G.score;store.daily=d}
+  if(G.won)jingle("clear");
   if(G.won){G.lives=Math.max(1,G.lives);store.open=Math.max(store.open,Math.min(MAPS.length,G.stage+1));save();G.mode="clear";menu()}
   else{save();run=null;G.mode="over";jingle("over");menu()}}
 
@@ -1036,7 +1080,7 @@ function boot(d){
   requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({run:G.mode==="title"||G.mode==="over"?null:run}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-window.rubble={D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
+window.rubble={makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
 }
 </script>
 </body>

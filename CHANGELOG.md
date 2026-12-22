@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 - 2026-12-22
+- New original soundtrack: a 24-bar main theme with a hook, a major-key bridge and a harmonised reprise; a new monster and Fortress theme; new start, map-cleared and game-over tunes.
+- Richer sound: detuned lead with vibrato, chord pads, bass, drums with snare rolls, timpani, echo and reverb.
+
 ## 0.11.0 - 2026-12-22
 - Easy, Medium and Hard difficulty on the main menu. Changes enemy numbers, speed and firing, starting tanks, supply drops and points. The daily challenge is always Medium.
 
