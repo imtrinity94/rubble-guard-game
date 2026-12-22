@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 - 2026-12-22
+- Air strike: a small jet now flies across the field and the bombs land as it passes over. The enemy monster's stolen strike comes in a red jet.
+- Mode buttons (Last stand, God mode, Angel mode, Daily challenge, Garage) show their tank, with a small "i" that explains each one.
+- New players start with just Play and the story. After their first game, a "New orders from command" message opens the other modes. Existing players keep them.
+
 ## 0.16.0 - 2026-12-22
 - Act two, "The Counterattack": 8 new maps (9-16) with their own layouts and story lines. Clearing map 8 now leads into the counterattack, and map 16 ends the war. Players who already cleared map 8 have map 9 unlocked.
 - Undocumented set pieces on maps 9, 11, 12, 13, 14, 15 and 16, including a dam that floods the field and a final battle against the Iron Colossus.
