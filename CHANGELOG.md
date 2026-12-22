@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.2 - 2026-12-22
+- New Fortress look: army green armour with tracks, riveted skirts, a spiked ram, glowing exhausts and twin-barrel turrets.
+
 ## 0.8.1 - 2026-12-22
 - The angel tank can no longer damage the walls around your base, or the base.
 

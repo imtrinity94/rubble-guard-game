@@ -267,16 +267,46 @@ function makeArty(){
   g.fillStyle=k.dark;g.beginPath();g.arc(32,36,17,0,7);g.fill();g.fillStyle=k.hull;g.beginPath();g.arc(32,36,14,0,7);g.fill();
   g.fillStyle="#171412";g.fillRect(27,0,10,38);g.fillStyle=k.lite;g.fillRect(28,0,3,38);g.fillStyle=k.hull;g.fillRect(31,0,5,38);rr(g,25,0,14,6,2,k.mark);rr(g,23,28,18,18,3,k.dark);
   grain(g,128,128,14);return c}
+// the Fortress: army green, built from the monster tanks' parts (tracks, skirts, orange marks), faces down the field
+const FORT={hull:"#56612c",dark:"#1c2209",lite:"#a3ad68",mark:"#ff8a3c"};
 function makeFortress(){
-  const [c,g]=mk(288,288);g.scale(2,2);
-  for(const x of [2,122]){rr(g,x,6,20,132,6,"#171412");for(let i=0;i<16;i++){g.fillStyle="#5b534b";g.fillRect(x+2,10+i*8,16,4)}}
-  const k=g.createLinearGradient(20,0,124,0);k.addColorStop(0,"#8c8f98");k.addColorStop(.3,"#575b66");k.addColorStop(1,"#23262d");g.fillStyle=k;g.beginPath();g.moveTo(40,8);g.lineTo(104,8);g.lineTo(126,34);g.lineTo(126,136);g.lineTo(18,136);g.lineTo(18,34);g.closePath();g.fill();g.strokeStyle="#0e0f12";g.lineWidth=3;g.stroke();
-  g.strokeStyle="rgba(255,255,255,.18)";g.lineWidth=1.5;g.strokeRect(28,40,88,88);for(let i=0;i<9;i++){g.fillStyle=i%2?"#1d1b1a":"#e0a13c";g.fillRect(27+i*10,124,10,8)}
-  for(const x of [26,118])for(const y of [46,72,98,120]){g.fillStyle="#14151a";g.beginPath();g.arc(x,y,2.4,0,7);g.fill()}
+  const k=FORT,[c,g]=mk(288,288);g.scale(2,2);
+  // tracks
+  for(const x of [1,121]){rr(g,x,4,22,136,6,"#141210");for(let i=0;i<22;i++){g.fillStyle="#4a443d";g.fillRect(x+2,7+i*6.1,18,3.2);g.fillStyle="#7d746a";g.fillRect(x+2,7+i*6.1,18,1)}
+    for(const y of [14,72,130]){g.fillStyle="#26221e";g.beginPath();g.arc(x+11,y,6,0,7);g.fill();g.fillStyle="#5c554d";g.beginPath();g.arc(x+11,y,2.4,0,7);g.fill()}}
+  // hull: chamfered block, wedge ram at the bottom
+  const h=g.createLinearGradient(16,0,128,144);h.addColorStop(0,k.lite);h.addColorStop(.28,k.hull);h.addColorStop(1,k.dark);
+  g.beginPath();g.moveTo(30,6);g.lineTo(114,6);g.lineTo(128,20);g.lineTo(128,112);g.lineTo(112,128);g.lineTo(32,128);g.lineTo(16,112);g.lineTo(16,20);g.closePath();g.fillStyle=h;g.fill();g.strokeStyle="#0b0d05";g.lineWidth=3;g.stroke();
+  // ram with spikes
+  g.beginPath();g.moveTo(22,120);g.lineTo(122,120);g.lineTo(110,138);g.lineTo(34,138);g.closePath();g.fillStyle="#2b2f1a";g.fill();g.stroke();
+  for(let i=0;i<9;i++){const x=32+i*10;g.fillStyle=i%2?"#141210":k.mark;g.beginPath();g.moveTo(x,122);g.lineTo(x+10,122);g.lineTo(x+4,134);g.lineTo(x-6,134);g.closePath();g.fill()}
+  for(const x of [40,72,104]){g.fillStyle="#8a8f8a";g.beginPath();g.moveTo(x-5,138);g.lineTo(x+5,138);g.lineTo(x,146);g.closePath();g.fill()}
+  // armour skirts over the tracks, riveted
+  for(const x of [11,121]){rr(g,x,22,12,90,2,k.dark);g.fillStyle=k.hull;g.fillRect(x+2,24,8,86);for(let y=30;y<108;y+=13){g.fillStyle="#0b0d05";g.beginPath();g.arc(x+6,y,1.6,0,7);g.fill()}}
+  // armour plate seams
+  g.strokeStyle="rgba(0,0,0,.45)";g.lineWidth=1.6;g.beginPath();g.moveTo(24,46);g.lineTo(120,46);g.moveTo(24,98);g.lineTo(120,98);g.moveTo(72,46);g.lineTo(72,98);g.stroke();
+  g.strokeStyle="rgba(255,255,255,.16)";g.beginPath();g.moveTo(24,47.6);g.lineTo(120,47.6);g.moveTo(24,99.6);g.lineTo(120,99.6);g.stroke();
+  // engine deck with glowing vents and exhausts at the back
+  rr(g,40,10,64,26,3,"#22280f");for(let i=0;i<6;i++){g.fillStyle=i%2?"#14170a":"#3b4320";g.fillRect(44+i*9.5,13,6,20)}
+  for(const x of [30,114]){const e=g.createRadialGradient(x,16,1,x,16,8);e.addColorStop(0,"#ffd27a");e.addColorStop(.45,"#ff6a2a");e.addColorStop(1,"rgba(120,30,0,0)");g.fillStyle="#141210";g.beginPath();g.arc(x,16,6,0,7);g.fill();g.fillStyle=e;g.beginPath();g.arc(x,16,5,0,7);g.fill()}
+  // turret rings
+  for(const [x,y] of [[36,98],[108,98],[72,46]]){g.fillStyle="#0e1006";g.beginPath();g.arc(x,y,20,0,7);g.fill();g.strokeStyle=k.mark;g.lineWidth=1.4;g.beginPath();g.arc(x,y,20,0,7);g.stroke()}
+  // orange chevrons and rivets like the monster tanks
+  g.fillStyle=k.mark;for(const x of [50,94])for(let i=0;i<3;i++){g.beginPath();g.moveTo(x-6,62+i*7);g.lineTo(x,67+i*7);g.lineTo(x+6,62+i*7);g.lineTo(x+6,65+i*7);g.lineTo(x,70+i*7);g.lineTo(x-6,65+i*7);g.closePath();g.fill()}
+  for(const [x,y] of [[24,26],[120,26],[24,112],[120,112],[60,40],[84,40]]){g.fillStyle="#0b0d05";g.beginPath();g.arc(x,y,2,0,7);g.fill();g.fillStyle="rgba(255,255,255,.3)";g.beginPath();g.arc(x-.6,y-.6,.8,0,7);g.fill()}
+  for(let i=0;i<40;i++){g.fillStyle=`rgba(${pick(["10,8,4","255,240,210"])},.2)`;g.fillRect(rnd(18,124),rnd(8,126),rnd(1,6),rnd(.6,1.8))}
   grain(g,288,288,16);return c}
 function makeTurret(){
-  const [c,g]=mk(128,128);g.scale(2,2);g.fillStyle="#141519";g.fillRect(26,0,12,34);g.fillStyle="#9b3126";g.fillRect(27,1,10,32);g.fillStyle="#e38273";g.fillRect(27,1,3,32);rr(g,24,0,16,7,2,"#e0a13c");
-  const t=g.createRadialGradient(26,28,2,32,34,18);t.addColorStop(0,"#e38273");t.addColorStop(.5,"#9b3126");t.addColorStop(1,"#3d0f0a");g.fillStyle=t;g.beginPath();g.arc(32,34,17,0,7);g.fill();g.strokeStyle="#141519";g.lineWidth=2;g.stroke();g.fillStyle="#2a0b09";g.beginPath();g.arc(32,36,6,0,7);g.fill();return c}
+  const k=FORT,[c,g]=mk(128,128);g.scale(2,2);
+  // twin long barrels, orange-tipped
+  for(const x of [26,38]){g.fillStyle="#0b0d05";g.fillRect(x-3.5,-1,7,34);const b=g.createLinearGradient(x-3,0,x+3,0);b.addColorStop(0,k.lite);b.addColorStop(.5,k.hull);b.addColorStop(1,k.dark);g.fillStyle=b;g.fillRect(x-2.5,0,5,32);rr(g,x-4,0,8,6,1.5,k.mark);g.fillStyle="#0b0d05";g.fillRect(x-1.2,0,2.4,2)}
+  // angular turret
+  const t=g.createLinearGradient(14,20,50,52);t.addColorStop(0,k.lite);t.addColorStop(.4,k.hull);t.addColorStop(1,k.dark);
+  g.beginPath();g.moveTo(22,20);g.lineTo(42,20);g.lineTo(50,30);g.lineTo(48,46);g.lineTo(40,52);g.lineTo(24,52);g.lineTo(16,46);g.lineTo(14,30);g.closePath();g.fillStyle=t;g.fill();g.strokeStyle="#0b0d05";g.lineWidth=2;g.stroke();
+  g.fillStyle="#ff6a2a";g.fillRect(25,25,14,2.4);g.fillStyle="rgba(255,200,120,.5)";g.fillRect(25,25,14,1);
+  g.fillStyle="#14170a";g.beginPath();g.arc(32,39,6,0,7);g.fill();g.strokeStyle=k.lite;g.lineWidth=1;g.stroke();
+  g.fillStyle=k.mark;g.fillRect(21,46,22,2.2);for(const [x,y] of [[19,32],[45,32],[19,44],[45,44]]){g.fillStyle="#0b0d05";g.beginPath();g.arc(x,y,1.3,0,7);g.fill()}
+  grain(g,128,128,12);return c}
 function makeRelay(){
   const [c,g]=mk(128,128);g.scale(2,2);rr(g,2,2,60,60,9,"#7c756c");g.strokeStyle="rgba(255,255,255,.25)";g.strokeRect(4,4,56,56);
   for(const [x,y] of [[9,9],[55,9],[9,55],[55,55]]){g.fillStyle="#2c2825";g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}
@@ -660,7 +690,7 @@ function drawFortress(f){
   g.fillStyle="rgba(6,4,3,.5)";g.fillRect(f.x-58,f.y-52,146,146);g.drawImage(fortTex,f.x-72,f.y-72,144,144);
   for(const u of f.guns){const x=f.x+u.dx,y=f.y+u.dy;
     if(u.hp<=0){g.fillStyle="#0e0c0b";g.beginPath();g.arc(x,y,17,0,7);g.fill();if(G.t%9===0)puff(x,y,1,smoke,12);continue}
-    g.save();g.translate(x,y);g.rotate(u.a);g.drawImage(turretTex,-32,-34,64,64);g.restore();
+    g.save();g.translate(x,y);g.rotate(u.a);g.drawImage(turretTex,-38,-41,76,76);g.restore();
     g.fillStyle="#000a";g.fillRect(x-20,y-30,40,6);g.fillStyle="#ff5a48";g.fillRect(x-18,y-28,36*u.hp/16,2.5)}
   if(f.flash){g.globalCompositeOperation="lighter";g.globalAlpha=.25;g.drawImage(fortTex,f.x-72,f.y-72,144,144);g.globalAlpha=1;g.globalCompositeOperation="source-over"}}
 function drawTank(t){
