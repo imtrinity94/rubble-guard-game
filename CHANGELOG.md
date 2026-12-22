@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.1 - 2026-12-22
+- Small "Hosted on Vercel" badge in the corner of the main menu, shown only on the website.
+
 ## 0.15.0 - 2026-12-22
 - New Hover tank power-up (maps with water only): for 30 seconds your tank becomes a hover tank on an air skirt with twin fans and glides over water. It sets down on the nearest shore if time runs out over water, and shows a countdown for the last 10 seconds. Hover versions of the monster and extreme tanks too.
 - The enemy monster tank can take the Hover drop and cross water.

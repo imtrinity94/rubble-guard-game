@@ -16,6 +16,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #soundHint{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none;font:600 13px system-ui,sans-serif;color:#f3e6c4;background:rgba(20,18,12,.78);border:1px solid rgba(243,230,196,.25);padding:6px 12px;border-radius:999px}#soundHint[hidden]{display:none}
+#vercel{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:5px;font:600 11px system-ui,sans-serif;color:#b8aca0;text-decoration:none;background:rgba(20,18,12,.6);padding:4px 8px;border-radius:999px;opacity:.85}#vercel:hover{opacity:1;color:#f3ece4}#vercel[hidden]{display:none}#vercel svg{width:9px;height:8px;fill:currentColor}
 </style>
 </head>
 <body>
@@ -558,6 +559,9 @@ const soundHint=document.createElement("div");soundHint.id="soundHint";soundHint
 const firstTouch=()=>{if(!ac||ac.state!=="running")wake()};
 ["pointerdown","touchstart","keydown","mousedown"].forEach(ev=>addEventListener(ev,firstTouch,{capture:true,passive:true}));
 wake();if(ac&&ac.onstatechange===null)ac.onstatechange=()=>{};
+// small "Hosted on Vercel" badge on the main menu, only on the Vercel website
+const onVercel=/\.vercel\.app$/.test(location.hostname),vercelTag=document.createElement("a");vercelTag.id="vercel";vercelTag.href="https://vercel.com";vercelTag.target="_blank";vercelTag.rel="noopener";vercelTag.innerHTML='<svg viewBox="0 0 76 65" aria-hidden="true"><path d="M38 0l38 65H0z"/></svg>Hosted on Vercel';vercelTag.hidden=true;document.body.appendChild(vercelTag);
+setInterval(()=>{vercelTag.hidden=!(onVercel&&G.mode==="title"&&!$("menu").hidden&&$("story").hidden&&$("guide").hidden&&$("garage").hidden)},300);
 setInterval(()=>{soundHint.hidden=!(store.music&&G.mode==="title"&&(!ac||ac.state!=="running"))},300);
 
 /* ============ game state ============ */
