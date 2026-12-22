@@ -11,10 +11,17 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 - **God mode:** a monster tank with three guns, against an enemy monster at the end of every wave.
 - **Extreme god mode:** an ultra-rare drop, with artillery, minelayers, bomb trucks and the Fortress.
 
+## Also in the game
+
+- Missions and stars on every map, a daily challenge, and a garage for paint colours and upgrades.
+- Ice, mud, bridges, ghost tanks, prisoner rescues, rain, sandstorms and night maps.
+- Angel mode, with a friendly monster tank on your side.
+
 ## Controls
 
 - **Phone:** direction pad and fire button. Their sides can be swapped in the menu.
 - **Computer:** arrow keys or WASD, Space to fire, P to pause.
+- **Game controller:** Bluetooth or USB, in Chrome. Stick or D-pad to drive, A to fire, Start to pause.
 
 ## Run it
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 - 2026-12-22
+- Missions and stars: three missions per map, stars shown on the map picker, a medal for every new star.
+- Daily challenge: one seeded map and set of conditions per day, with today's best score and two medals for the first clear.
+- Garage: paint colours and permanent upgrades (armour, engine, gunpowder, spare tank), bought with medals.
+
 ## 0.9.0 - 2026-12-22
 - Ice (slide) and mud (slow) patches from map 3.
 - Bridges across water, destroyed by explosions; tanks on a broken bridge sink.
