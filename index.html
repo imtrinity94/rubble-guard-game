@@ -435,8 +435,8 @@ const HOOK=[bar("0/3 3/3 7/2 10/4 7/4",[[0,"m"]]),bar("5/3 7/3 3/2 2/8",[[8,"M"]
 const EPIC=[bar("0/6 3/2 7/8",[[0,"m"]],{boom:1}),bar("8/4 7/4 5/4 7/4",[[8,"M"]]),bar("3/6 5/2 7/4 10/4",[[3,"M"]]),bar("12/16",[[8,"M"]],{swell:1}),
   bar("12/6 10/2 8/8",[[5,"m"]],{boom:1}),bar("7/4 8/4 10/4 12/4",[[8,"M"]]),bar("15/8 14/4 12/4",[[7,"M"]]),bar("12/16",[[0,"M"]],{swell:1})];
 const SONGS={
-  march:{style:"synth",bpm:128,base:329.63,bars:[...HOOK,...HOOK.map(b=>({...b,harm:1}))]},
-  boss:{style:"synth",bpm:140,base:329.63,dark:1,bars:[bar("0/3 1/1 0/2 r/2 7/4 6/4",[[0,"m"]]),bar("5/2 3/2 1/2 0/2 1/8",[[1,"M"]]),bar("0/3 1/1 0/2 r/2 8/4 7/4",[[0,"m"]]),bar("10/2 8/2 7/2 6/2 7/8",[[5,"m"]],{fill:1}),
+  march:{style:"synth",bpm:116,base:329.63,bars:[...HOOK,...HOOK.map(b=>({...b,harm:1}))]},
+  boss:{style:"synth",bpm:130,base:329.63,dark:1,bars:[bar("0/3 1/1 0/2 r/2 7/4 6/4",[[0,"m"]]),bar("5/2 3/2 1/2 0/2 1/8",[[1,"M"]]),bar("0/3 1/1 0/2 r/2 8/4 7/4",[[0,"m"]]),bar("10/2 8/2 7/2 6/2 7/8",[[5,"m"]],{fill:1}),
     bar("12/4 11/4 10/4 8/4",[[10,"M"]],{harm:1}),bar("7/6 8/2 7/8",[[8,"M"]],{harm:1}),bar("0/2 0/2 1/2 0/2 3/2 1/2 0/2 -2/2",[[0,"m"]],{harm:1}),bar("-1/8 0/8",[[7,"M"],[0,"m"]],{harm:1,fill:1})]},
   epic:{style:"cinema",bpm:92,base:293.66,drums:1,bars:[...EPIC,...EPIC.map(b=>({...b,harm:1}))]},
   title:{style:"cinema",bpm:76,base:293.66,soft:1,bars:EPIC.map((b,i)=>({...b,boom:i===0,harm:i>=4}))}};
@@ -458,7 +458,7 @@ function nz(B,t,dur,type,f,v,out,q=1){const c=B.c,s=c.createBufferSource(),fl=c.
 // synth voices
 function sLead(B,f,t,len,v,u){const c=B.c,g=E(c,t,v,.01,len*.9,.12,B.duck),lp=LP(c,3200,3,g);for(const d of [-10,10])O(c,"sawtooth",f,t,t+len+.2,d).connect(lp);
   const dl=c.createDelay(1),fb=c.createGain();dl.delayTime.value=u*3;fb.gain.value=.3;g.connect(dl).connect(fb).connect(dl);fb.connect(B.verb)}
-function sKick(B,t,u){const c=B.c;B.duck.gain.setValueAtTime(.25,t);B.duck.gain.linearRampToValueAtTime(1,t+u*3);const o=O(c,"sine",160,t,t+.4),g=E(c,t,1,.002,.05,.3,B.out);o.frequency.exponentialRampToValueAtTime(45,t+.15);o.connect(g)}
+function sKick(B,t,u){const c=B.c;B.duck.gain.setValueAtTime(.6,t);B.duck.gain.linearRampToValueAtTime(1,t+u*3);const o=O(c,"sine",150,t,t+.4),g=E(c,t,.6,.002,.05,.26,B.out);o.frequency.exponentialRampToValueAtTime(45,t+.15);o.connect(g)}
 function sPad(B,notes,f,t,len){const c=B.c;for(const n of notes){const g=E(c,t,.025,.3,len-.3,.4,B.duck),lp=LP(c,2200,1,g);for(const d of [-14,14])O(c,"sawtooth",f(n-12),t,t+len+.5,d).connect(lp)}}
 // cinema voices
 function cBrass(B,f,t,len,v){const c=B.c,g=E(c,t,v,.09,len*.92,.35,B.out),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(2600,t+.35);lp.connect(g);g.connect(B.verb);
@@ -472,11 +472,12 @@ function playStep(B,song,i,t){
   if(S.style==="synth"){
     if(e){sLead(B,f(e[0]),t,e[1]*u,.09,u);if(b.harm)sLead(B,f(third(e[0])),t,e[1]*u,.04,u)}
     if(s===0||s===8&&b.ch.length>1)sPad(B,chord,f,t,(b.ch.length>1?8:16)*u);
-    if(s%4===0)sKick(B,t,u);if(s===4||s===12){nz(B,t,.18,"bandpass",1400,.5,B.out,.7);nz(B,t+.01,.15,"bandpass",1100,.3,B.verb,.7)}
-    if(b.fill&&s>=12&&s%2===0)nz(B,t,.12,"bandpass",1700,.25+.05*(s-12),B.out,.7);
-    if(s%2===1||S.dark)nz(B,t,.05,"highpass",9000,s%2?.14:.06);
-    {const c=B.c,g=E(c,t,.045,.003,u*.8,.04,B.duck),lp=LP(c,1200+1400*Math.sin(bi*16+s),6,g);O(c,"sawtooth",f(chord[[0,1,2,1][s%4]]+[0,12][s>>3&1]+(S.dark&&s%8===7?1:0)),t,t+u).connect(lp)}
-    if(s%2===0||S.dark){const c=B.c,g=E(c,t,.22,.004,u*(S.dark?.8:1.5),.03,B.out),lp=LP(c,500,4,g);O(c,"sawtooth",f(root-24),t,t+u*2).connect(lp);O(c,"square",f(root-36),t,t+u*2).connect(lp)}}
+    // the main theme starts gently: its first 8 bars have no drums or bass
+    const full=!(song==="march"&&i<128);
+    if(full&&s%4===0)sKick(B,t,u);if(full&&(s===4||s===12)){nz(B,t,.16,"bandpass",1400,.32,B.out,.7);nz(B,t+.01,.15,"bandpass",1100,.2,B.verb,.7)}
+    if(full&&b.fill&&s>=12&&s%2===0)nz(B,t,.12,"bandpass",1700,.16+.04*(s-12),B.out,.7);
+    if(s%2===0){const c=B.c,g=E(c,t,.03,.006,u*1.6,.08,B.duck),lp=LP(c,900+700*Math.sin(bi*16+s),3,g);O(c,"sawtooth",f(chord[[0,1,2,1][(s>>1)%4]]+[0,12][s>>3&1]+(S.dark&&s===14?1:0)),t,t+u*2).connect(lp)}
+    if(full&&(s%4===0||s%4===2&&S.dark)){const c=B.c,g=E(c,t,.15,.006,u*(S.dark?1.5:3),.05,B.out),lp=LP(c,420,2,g);O(c,"sawtooth",f(root-24),t,t+u*4).connect(lp);O(c,"sine",f(root-36),t,t+u*4).connect(lp)}}
   else{
     if(e){cBrass(B,f(e[0]-12),t,e[1]*u,S.soft?.08:.11);if(b.harm){const c=B.c,h=E(c,t,.05,.12,e[1]*u*.92,.35,B.verb);for(const d of [-6,6])O(c,"sawtooth",f(third(e[0])-12),t,t+e[1]*u+.5,d).connect(h)}}
     if(s===0)cStrings(B,chord,f,t,16*u,S.soft?.028:.035);

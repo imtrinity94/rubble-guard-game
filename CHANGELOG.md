@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 - 2026-12-22
+- Battle music is slower (116 bpm, monster theme 130) and lighter: softer kick and bass, gentler pumping, no hi-hat ticking, smoother arpeggios.
+- The battle theme now starts gently, with no drums or bass for its first 8 bars.
+- Added the full-length cinematic piece "Iron Banner" (music/iron-banner-cinematic.mp3), built on the cinematic theme.
+
 ## 0.13.0 - 2026-12-22
 - Music rebuilt in two styles. Synth action for normal battles, with a darker version while an enemy monster tank is out. Cinematic war theme for the Fortress and Extreme god mode, and a softer version on the main menu.
 - Start and map-cleared tunes in the synth style; game-over tune in the cinematic style.
