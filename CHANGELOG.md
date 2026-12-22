@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 - 2026-12-22
+- Normal battle is now quiet: just a low bed of soft pads and bass under the game sounds, with no melody, drums or arpeggio.
+- The full music now only comes in for big moments: the enemy monster tank (dark synth theme), and the Fortress and Extreme god mode (cinematic theme).
+
 ## 0.13.3 - 2026-12-22
 - Removed the short fanfare that played at the start of every map; the battle music now begins directly with its gentle opening.
 - Waving flag after the game title on the main menu (now on the website too).

@@ -437,7 +437,7 @@ const HOOK=[bar("0/3 3/3 7/2 10/4 7/4",[[0,"m"]]),bar("5/3 7/3 3/2 2/8",[[8,"M"]
 const EPIC=[bar("0/6 3/2 7/8",[[0,"m"]],{boom:1}),bar("8/4 7/4 5/4 7/4",[[8,"M"]]),bar("3/6 5/2 7/4 10/4",[[3,"M"]]),bar("12/16",[[8,"M"]],{swell:1}),
   bar("12/6 10/2 8/8",[[5,"m"]],{boom:1}),bar("7/4 8/4 10/4 12/4",[[8,"M"]]),bar("15/8 14/4 12/4",[[7,"M"]]),bar("12/16",[[0,"M"]],{swell:1})];
 const SONGS={
-  march:{style:"synth",bpm:116,base:329.63,bars:[...HOOK,...HOOK.map(b=>({...b,harm:1}))]},
+  march:{style:"synth",bpm:116,base:329.63,quiet:1,bars:[...HOOK,...HOOK.map(b=>({...b,harm:1}))]},
   boss:{style:"synth",bpm:130,base:329.63,dark:1,bars:[bar("0/3 1/1 0/2 r/2 7/4 6/4",[[0,"m"]]),bar("5/2 3/2 1/2 0/2 1/8",[[1,"M"]]),bar("0/3 1/1 0/2 r/2 8/4 7/4",[[0,"m"]]),bar("10/2 8/2 7/2 6/2 7/8",[[5,"m"]],{fill:1}),
     bar("12/4 11/4 10/4 8/4",[[10,"M"]],{harm:1}),bar("7/6 8/2 7/8",[[8,"M"]],{harm:1}),bar("0/2 0/2 1/2 0/2 3/2 1/2 0/2 -2/2",[[0,"m"]],{harm:1}),bar("-1/8 0/8",[[7,"M"],[0,"m"]],{harm:1,fill:1})]},
   epic:{style:"cinema",bpm:92,base:293.66,drums:1,bars:[...EPIC,...EPIC.map(b=>({...b,harm:1}))]},
@@ -472,13 +472,14 @@ function cSwell(B,t,len){const c=B.c,s=c.createBufferSource(),f=c.createBiquadFi
 function playStep(B,song,i,t){
   const S=SONGS[song],u=15/S.bpm,bi=(i>>4)%S.bars.length,b=S.bars[bi],s=i&15,ch=b.ch[s<8||b.ch.length<2?0:1],root=ch[0],chord=triad(root,ch[1]),f=n=>S.base*Math.pow(2,n/12),e=b.at[s];
   if(S.style==="synth"){
-    if(e){sLead(B,f(e[0]),t,e[1]*u,.09,u);if(b.harm)sLead(B,f(third(e[0])),t,e[1]*u,.04,u)}
+    // quiet songs (normal battle) are only a low bed of pads and bass under the game sounds: no melody, drums or arpeggio
+    const full=!S.quiet;
+    if(full&&e){sLead(B,f(e[0]),t,e[1]*u,.09,u);if(b.harm)sLead(B,f(third(e[0])),t,e[1]*u,.04,u)}
     if(s===0||s===8&&b.ch.length>1)sPad(B,chord,f,t,(b.ch.length>1?8:16)*u);
-    // the main theme starts gently: its first 8 bars have no drums or bass
-    const full=!(song==="march"&&i<128);
+    if(!full&&s%8===0){const c=B.c,g=E(c,t,.12,.25,u*6,.6,B.out),lp=LP(c,260,1,g);O(c,"sine",f(root-24),t,t+u*8).connect(lp);O(c,"triangle",f(root-36),t,t+u*8).connect(lp)}
     if(full&&s%4===0)sKick(B,t,u);if(full&&(s===4||s===12)){nz(B,t,.16,"bandpass",1400,.32,B.out,.7);nz(B,t+.01,.15,"bandpass",1100,.2,B.verb,.7)}
     if(full&&b.fill&&s>=12&&s%2===0)nz(B,t,.12,"bandpass",1700,.16+.04*(s-12),B.out,.7);
-    if(s%2===0){const c=B.c,g=E(c,t,.03,.006,u*1.6,.08,B.duck),lp=LP(c,900+700*Math.sin(bi*16+s),3,g);O(c,"sawtooth",f(chord[[0,1,2,1][(s>>1)%4]]+[0,12][s>>3&1]+(S.dark&&s===14?1:0)),t,t+u*2).connect(lp)}
+    if(full&&s%2===0){const c=B.c,g=E(c,t,.03,.006,u*1.6,.08,B.duck),lp=LP(c,900+700*Math.sin(bi*16+s),3,g);O(c,"sawtooth",f(chord[[0,1,2,1][(s>>1)%4]]+[0,12][s>>3&1]+(S.dark&&s===14?1:0)),t,t+u*2).connect(lp)}
     if(full&&(s%4===0||s%4===2&&S.dark)){const c=B.c,g=E(c,t,.15,.006,u*(S.dark?1.5:3),.05,B.out),lp=LP(c,420,2,g);O(c,"sawtooth",f(root-24),t,t+u*4).connect(lp);O(c,"sine",f(root-36),t,t+u*4).connect(lp)}}
   else{
     if(e){cBrass(B,f(e[0]-12),t,e[1]*u,S.soft?.08:.11);if(b.harm){const c=B.c,h=E(c,t,.05,.12,e[1]*u*.92,.35,B.verb);for(const d of [-6,6])O(c,"sawtooth",f(third(e[0])-12),t,t+e[1]*u+.5,d).connect(h)}}
@@ -502,7 +503,7 @@ function music(){
   if(store.music){if(G.mode==="play"&&!G.endIn)want=G.fortress||G.xt>0?"epic":G.tanks.some(t=>t.kind==="boss")?"boss":"march";else if(G.mode==="title"&&$("guide").hidden)want="title"}
   if(!want){if(M.song)stopMusic();return}
   if(ac.currentTime<(M.wait||0))return;
-  if(M.song!==want){stopMusic();M.bus=makeBus(ac,SONGS[want].style);if(SONGS[want].soft)M.bus.out.gain.value=.55;M.song=want;M.i=0;M.at=ac.currentTime+.08}
+  if(M.song!==want){stopMusic();M.bus=makeBus(ac,SONGS[want].style);if(SONGS[want].soft)M.bus.out.gain.value=.55;if(SONGS[want].quiet)M.bus.out.gain.value=.16;M.song=want;M.i=0;M.at=ac.currentTime+.08}
   if(M.at<ac.currentTime-.3)M.at=ac.currentTime+.05;
   while(M.at<ac.currentTime+.32){playStep(M.bus,want,M.i++,M.at);M.at+=15/SONGS[want].bpm}}
 setInterval(music,60);
