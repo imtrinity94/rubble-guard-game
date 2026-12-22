@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - 2026-12-22
+- Angel mode: a friendly monster tank fights beside you for the whole game, with double points while it lives. Rescue its wreck once per map.
+- Angel tank power: a friendly monster tank joins you for 30 seconds, in any mode.
+- Two more gun upgrades after level 4 turn your tank into a monster tank until it is destroyed (not in Last stand).
+
 ## 0.7.2 - 2026-12-22
 - Fixed: on some phones the player's tank could disappear or flicker, leaving only its shadow and health bar. Sprites now stay in normal memory and are redrawn automatically if the phone clears them.
 
