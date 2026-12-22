@@ -16,6 +16,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #soundHint{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none;font:600 13px system-ui,sans-serif;color:#f3e6c4;background:rgba(20,18,12,.78);border:1px solid rgba(243,230,196,.25);padding:6px 12px;border-radius:999px}#soundHint[hidden]{display:none}
+#toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:70;pointer-events:none;font:700 15px system-ui,sans-serif;color:#1d1b1a;background:#f2c24e;padding:8px 16px;border-radius:999px;box-shadow:0 6px 18px #0008}#toast[hidden]{display:none}
 #vercel{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:5px;font:600 11px system-ui,sans-serif;color:#b8aca0;text-decoration:none;background:rgba(20,18,12,.6);padding:4px 8px;border-radius:999px;opacity:.85}#vercel:hover{opacity:1;color:#f3ece4}#vercel[hidden]{display:none}#vercel svg{width:9px;height:8px;fill:currentColor}
 </style>
 </head>
@@ -160,7 +161,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #story p{margin:0 0 14px;color:#ddd2c7;font-size:18px}#story .btn{width:100%;margin-top:10px}
 </style>
 <div id="story" hidden><div>
-  <small>7th Rubble Guard</small>
+  <small id="sTag">7th Rubble Guard</small>
   <h2>The Last Relay</h2>
   <p>The Iron Pact, an alliance of three foreign armies, has crossed the border. Its tanks are rolling through the industrial yards of the valley.</p>
   <p>Only one radio relay is still calling for help. The soldiers they captured are held in sheds along the way.</p>
@@ -203,7 +204,16 @@ const MAPS=[
 ["....T..",".STT.#.",".#T..#.",".#..#..","...##.S","##.....","...~~.#",".#.~~.#",".#.....","...#S#.","TT.....","TT##.#-",".....#.",".##....","......."],
 [".......",".#-#-#.",".#...#.","...S...","~~.#.##","...#...",".##..~~","..S..~~",".#..#..",".#.##.S","...T...","#.TT.#.","#..T.-.","..#....","......."],
 ["..#....","S.#.~.#","....~..","##.#~.#","...#...",".T...S.","TT##...","T..#.##",".S.....","...~~~.",".#.....",".#.#.#-","...#...",".#.....","......."],
-["...S...",".#...#.",".#~~.#.","..~~...","#....S.","#.##..#","....T.#",".S#TT..","..#T..S",".....#.","~~.#.#.","...#...",".##..--",".......","......."]
+["...S...",".#...#.",".#~~.#.","..~~...","#....S.","#.##..#","....T.#",".S#TT..","..#T..S",".....#.","~~.#.#.","...#...",".##..--",".......","......."],
+// act two: the counterattack
+["...#...",".S.#.#.",".#...#.","...##..","T.....S","TT.#...","...#.~~",".#....~","S#.##..","...#...",".~~..#.",".~~.##.","..#..-.",".#.....","......."],
+[".......",".#.#.#.","~~~~.~~","~~~~.~~",".......","#.#S#.#",".......","~~.~~~~","~~.~~~~",".#...#.","...S...","~~~.~~~",".#..#.-",".#.....","......."],
+["..T.T..",".TT#TT.","...#...","T#...#T",".#.S.#.","...#...","TT...TT",".#.#.#.",".......","S.#.#.S","..T.T..","#.....#","..#.#.-",".#.....","......."],
+[".......",".~~~~..",".~~~~..",".SS.SS.","...#...",".#...#.",".#.#.#.","...#...","#.....#",".##.##.","...#...",".#.S.#.","..#..-.",".#.....","......."],
+["...#...",".#.#.#.",".......","S.....S",".......","..#.#..",".......","S.....S",".......",".#...#.","...#...",".#...#.","..#..-.",".#.....","......."],
+["..#....",".#..#S.",".#.##..","...#..#","S......","..#.##.","#....#.","..T....",".TT.#.#","..#....","S..#..#",".#...#.","...#.-.",".#.....","......."],
+[".......",".S.S.S.",".......","#.#.#.#",".......",".#...#.","...#...","T.#.#.T","TT...TT",".#.S.#.","...#...","#.....#","..#.#.-",".#.....","......."],
+["...S...",".#...#.",".#.S.#.","...#...","S#...#S","...~...",".#.~.#.","...~...","S.#.#.S","...#...",".#...#.","#..S..#","..#..-.",".#.....","......."]
 ];
 // seeded random numbers, so a map always gets the same ice, mud and sheds
 const srand=seed=>()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
@@ -235,6 +245,7 @@ const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;r
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let store={best:0,open:1,sound:true,music:true,swap:false,full:true};
 try{Object.assign(store,JSON.parse(localStorage.getItem("rubble-guard")||"{}"))}catch(e){}
+if(store.open>=8&&store.stars&&store.stars.m8)store.open=Math.max(store.open,9); // players who already beat map 8 go straight on to act two
 const save=()=>{try{localStorage.setItem("rubble-guard",JSON.stringify(store))}catch(e){}};
 
 /* ============ painted textures ============ */
@@ -441,7 +452,7 @@ const glow=makePuff([[0,"rgba(255,170,80,.8)"],[.4,"rgba(255,120,40,.28)"],[1,"r
 const tankTex={},dropTex={};
 // sprites can be wiped by the phone's graphics memory (seen on Android): rebuild them when that happens
 // garage: paint colours for your tank, and small permanent upgrades (switched off in the daily challenge)
-const PAINTS=[["Olive","#9db04f","#4c5a22","#dbe89a",0],["Desert","#c8a76a","#6e5530","#f0dcae",2],["Arctic","#d9e2e8","#6f8190","#ffffff",2],["Navy","#4f6f9c","#1f304d","#9ab6dc",2],["Crimson","#b5463c","#55190f","#e9907f",2],["Black ops","#3c3f42","#141618","#7d8388",2]];
+const PAINTS=[["Gold","#d8b04a","#6e5214","#fff0b0",0,1],["Olive","#9db04f","#4c5a22","#dbe89a",0],["Desert","#c8a76a","#6e5530","#f0dcae",2],["Arctic","#d9e2e8","#6f8190","#ffffff",2],["Navy","#4f6f9c","#1f304d","#9ab6dc",2],["Crimson","#b5463c","#55190f","#e9907f",2],["Black ops","#3c3f42","#141618","#7d8388",2]];
 const UPGRADES=[["armour","Armour plating","Start every tank with extra armour: 5, 10 then 15 seconds.",[3,5,8]],["engine","Engine","Drive 6% faster per level.",[4,7]],["powder","Gunpowder","Your shells fly 8% faster per level.",[4,7]],["spare","Spare tank","Start every game with 4 tanks instead of 3.",[10]]];
 // difficulty; the daily challenge is always Medium so it stays the same for everyone
 const DIFF={easy:{name:"Easy",spd:.82,fire:.6,shell:.85,count:.75,cap:-1,gap:1.3,lives:5,drop:3,pts:.75},medium:{name:"Medium",spd:1,fire:1,shell:1,count:1,cap:0,gap:1,lives:3,drop:4,pts:1},hard:{name:"Hard",spd:1.15,fire:1.5,shell:1.15,count:1.25,cap:1,gap:.8,lives:2,drop:5,pts:1.5}};
@@ -597,7 +608,7 @@ function loadMap(n){
 const ringCount=()=>{let n=0;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const v=G.grid[j*GW+i];if(inRing(i,j)&&(v===BRICK||v===STEEL||v===STONE||v===TITAN))n++}return n};
 // three missions per map in the normal game and Angel mode; each new star earns a medal for the garage
 function missions(n,live){
-  const lim=60+6*(G.startCount||10),m3=n%3===1?["Lose no tanks",G.mapDeaths===0]:n%3===2?["Rescue both prisoner groups",G.mapSaved>=Math.max(1,(G.sheds||[]).length)]:["Clear it in under "+clock(lim*60),G.t<lim*60];
+  const lim=60+6*(G.startCount||10),m3=n%3===1?["Lose no tanks",G.mapDeaths===0]:n%3===2?["Rescue every prisoner group",G.mapSaved>=Math.max(1,(G.sheds||[]).filter(d=>!d.goat).length)]:["Clear it in under "+clock(lim*60),G.t<lim*60];
   return [["Clear the map",!live],["Keep your base walls whole",ringCount()>=G.ring0],m3]}
 const mapsMode=()=>!G.horde&&!G.demo,tileFree=(c,r)=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++)if(G.grid[(r*4+j)*GW+c*4+i])return false;return !G.trees.some(([x,y])=>x===c*T&&y===r*T)};
 function terrain(n){
@@ -613,7 +624,7 @@ function terrain(n){
     const vert=w>=h,mid=vert?Math.min(...xs)+(w-1>>1):Math.min(...ys)+(h-1>>1);
     for(const [x,y] of comp)if((vert?x:y)===mid){fillGrid(x*T,y*T,T,T,BRIDGE);G.bdir[y*COLS+x]=vert?1:2}}
   // prisoner sheds: two per map in the map-based modes
-  if(mapsMode()){const top=open.filter(([c,r])=>r<ROWS-4&&!G.floor[r*COLS+c]);for(let i=0;i<2&&top.length;i++){let best=null,bd=-1;for(let k=0;k<12;k++){const p=top[rand()*top.length|0],d=G.sheds.length?Math.hypot(p[0]-G.sheds[0].c,p[1]-G.sheds[0].r):9;if(d>bd){bd=d;best=p}}G.sheds.push({c:best[0],r:best[1],x:best[0]*T+32,y:best[1]*T+32,full:true})}}
+  if(mapsMode()){const top=open.filter(([c,r])=>r<ROWS-4&&!G.floor[r*COLS+c]);for(let i=0;i<(special()===11?5:2)&&top.length;i++){let best=null,bd=-1;for(let k=0;k<12;k++){const p=top[rand()*top.length|0],d=G.sheds.length?Math.hypot(p[0]-G.sheds[0].c,p[1]-G.sheds[0].r):9;if(d>bd){bd=d;best=p}}G.sheds.push({c:best[0],r:best[1],x:best[0]*T+32,y:best[1]*T+32,full:true})}if(special()===11&&G.sheds.length>2)G.sheds[G.sheds.length-1].goat=true}
   paintFloor()}
 function paintFloor(){
   fg.clearRect(0,0,W,H);
@@ -626,7 +637,7 @@ function breakBridges(x,y,rad){
   if(!n)return;paintWalls(x-rad-16,y-rad-16,2*rad+32,2*rad+32);say("Bridge destroyed");
   for(const t of [...G.tanks])if(!t.arrive&&!hov(t)&&at(t.x/Q|0,t.y/Q|0)===WATER){puff(t.x,t.y,6,dust,24);killTank(t)}}
 function shedStep(t){
-  for(const d of G.sheds||[])if(d.full&&Math.abs(d.x-t.x)<46&&Math.abs(d.y-t.y)<46){d.full=false;G.carry++;say("Prisoners aboard: bring them to base");sfx("get")}
+  for(const d of G.sheds||[])if(d.full&&Math.abs(d.x-t.x)<46&&Math.abs(d.y-t.y)<46){d.full=false;if(d.goat){if(!G.demo)G.score+=777;G.fx.push({text:777,x:t.x,y:t.y-30,vy:-.5,life:70,max:70});sayTwo("It's a goat.","He's coming with us.",170);sfx("get");hud();continue}G.carry++;say("Prisoners aboard: bring them to base");sfx("get")}
   if(G.carry&&Math.hypot(t.x-BX-32,t.y-BY-32)<130){const n=G.carry;G.carry=0;G.mapSaved+=n;G.homeTotal=(G.homeTotal||0)+n;if(!G.demo)G.score+=1000*n;G.fx.push({text:1000*n,x:t.x,y:t.y-30,vy:-.5,life:70,max:70});G.saved+=n;
     if(G.saved>=2){G.saved-=2;G.lives++;sayTwo("They're home","Prisoners safe. Extra tank.",170)}else sayTwo("They're home","Prisoners safe.",170);sfx("win");hud()}}
 function paintWalls(x,y,w,h){
@@ -653,11 +664,43 @@ function paintWalls(x,y,w,h){
 function newTank(kind,x,y,dir){const k=KINDS[kind];return {kind,hero:kind==="hero",x,y,dir,speed:k.speed||2.5,hp:k.hp||1,cool:30,think:0,arrive:kind==="hero"?0:70,armour:0,walk:0,moving:false,flash:0,recoil:0}}
 function spawnHero(){const t=newTank("hero",BX-2*T+32,BY+32,0);t.armour=Math.max(200,up("armour")*300);if(mon())t.hp=MONSTER_HP;t.speed=(G.fast?FAST:2.5)*(1+.06*up("engine"));G.tanks.push(t)}
 function makeQueue(n){const total=Math.round((G.horde?20+n*10:Math.min(24,10+n*2))*D().count),q=[],hard=Math.min(5,G.horde?n+1:n-1);for(let i=0;i<total;i++){const r=Math.random();if(Math.random()<(G.horde||n>=3?.1:0)){q.push("ghost");continue}q.push(r<.08*hard?"heavy":r<.16*hard?"gunner":r<.16*hard+.28?"scout":"line")}return q}
-const STORY=[["The Yard","They took the bridge at dawn. Hold here."],["Rain Line","The storm hides them. Listen for their engines."],["Sand and Steel","Our scouts are in those sheds. Bring them back."],["Blackout","The power's cut. Fight by the light of your guns."],["The Crossing","The river is theirs. Take it back."],["Iron Rain","They've brought artillery. Keep moving."],["The Long Night","No one is coming tonight. It's just us."],["Last Relay","If the relay falls, the valley falls. Hold."]];
+const STORY=[["The Yard","They took the bridge at dawn. Hold here."],["Rain Line","The storm hides them. Listen for their engines."],["Sand and Steel","Our scouts are in those sheds. Bring them back."],["Blackout","The power's cut. Fight by the light of your guns."],["The Crossing","The river is theirs. Take it back."],["Iron Rain","They've brought artillery. Keep moving."],["The Long Night","No one is coming tonight. It's just us."],["Last Relay","If the relay falls, the valley falls. Hold."],
+  ["Counterattack","Reinforcements are here. Now we push."],["Broken Bridges","They blew the bridges behind them. Find a way across."],["Camp Seven","Our people are held here. Every shed. Every one."],["The Dam","Quiet up there. Too quiet."],["Minefield","They mined the road. Watch where you drive."],["Floodlights","Keep the floodlights on. Whatever happens."],["Artillery Ridge","Their guns are on the ridge. Keep moving."],["The Colossus","This is where it ends."]];
+// which hand-made map this is (1-16), in the map-based modes only; set pieces hang off this
+const special=()=>!G.horde&&!G.god&&!G.demo?(G.stage-1)%MAPS.length+1:0;
+function setupSpecial(){
+  const sp=special();
+  if(sp===9&&!G.angelMode&&spawnAngel(BX+2*T+32,BY+32,1800,false))setTimeout(()=>{if(G.stage===9&&G.mode==="play")sayTwo("Angel crew rolls with you","For the first 30 seconds.",170)},4000);
+  if(sp===13){const rand=srand(1313),open=[];for(let r=3;r<ROWS-4;r++)for(let c=0;c<COLS;c++)if(Math.abs(c-MID)>1&&tileFree(c,r))open.push([c,r]);for(let i=0;i<10&&open.length;i++){const [c,r]=open.splice(rand()*open.length|0,1)[0];G.mines.push({x:c*T+32,y:r*T+32,arm:0})}}}
+function specialStep(){
+  const sp=special();if(!sp||G.endIn)return;
+  // easter egg: wait 5 seconds in the top-left corner of map 1
+  if(sp===1&&!G.sig){const h=hero();if(h&&h.x<70&&h.y<70){G.sigT=(G.sigT||0)+1;if(G.sigT===300){G.sig=1;G.score+=500;sayTwo("Built by imtrinity94","Thanks for playing, Sergeant.",220);sfx("win");hud()}}else G.sigT=0}
+  if(sp===12)damStep();
+  if(sp===14&&!G.dark&&G.made>=Math.ceil(G.startCount*.4)){G.dark=1;G.night=true;for(let i=0;i<4;i++)G.queue.unshift("ghost");sayTwo("They cut the floodlights","Ghost tanks inbound.",200);sfx("alarm");if(!calm)G.shake=8;hud()}
+  if(sp===15&&G.t%1500===600&&!kin("arty"))spawnArty();
+  if(sp===16&&!G.colossus&&!G.queue.length&&!G.bossDue&&!G.tanks.some(isFoe)){G.colossus=1;G.fortDue=true;G.fortIn=240;sayTwo("The Iron Colossus","Their last weapon. Bring it down.",240);sfx("alarm");if(!calm)G.shake=12}}
+function spawnArty(){const shut=doors(),spots=[];for(let c=0;c<COLS;c++)for(const y of [0,1])if(!(y===0&&shut.includes(c)))spots.push([c*T+32,y*T+32]);
+  const ok=spots.filter(([x,y])=>!solid(x,y)&&!G.tanks.some(o=>Math.abs(o.x-x)<SZ+4&&Math.abs(o.y-y)<SZ+4));if(!ok.length)return;const [x,y]=pick(ok),t=newTank("arty",x,y,2);t.cool=150;G.tanks.push(t);say("Artillery on the ridge");sfx("alarm")}
+function dropNear(kind){const h=hero();if(!h)return;const c0=h.x/T|0,r0=h.y/T|0;for(let d=1;d<6;d++)for(const [a,b] of [[0,-1],[1,0],[-1,0],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]]){const c=c0+a*d,r=r0+b*d;if(c<0||r<1||c>=COLS||r>=ROWS-1)continue;const x=c*T+32,y=r*T+32;if(!solid(x,y)){G.drops=[{kind,x,y,life:900}];return}}addDrop()}
+// map 12: halfway through, the dam cracks, then bursts; the flood sinks enemy tanks and drains after 25 seconds
+function damStep(){
+  const D=G.dam||(G.dam={phase:0,t:0,cells:[]});
+  if(D.phase===0&&G.made>=Math.ceil(G.startCount*.45)){D.phase=1;D.t=300;sayTwo("The dam is cracking","Get ready to move!",200);sfx("alarm");if(!calm)G.shake=6;dropNear("hover")}
+  else if(D.phase===1&&!--D.t){D.phase=2;D.row=3;D.t=0;sayTwo("The dam has broken","Find high ground!",200);sfx("big");if(!calm)G.shake=14}
+  else if(D.phase===2){if(++D.t%20===0){floodRow(D.row++);if(D.row>ROWS-6){D.phase=3;D.t=1500}}}
+  else if(D.phase===3&&!--D.t){D.phase=4;for(const [i,j] of D.cells)if(G.grid[j*GW+i]===WATER)G.grid[j*GW+i]=0;paintWalls(0,0,W,H);say("The water drains away")}}
+function floodRow(r){
+  const D=G.dam;
+  for(let c=0;c<COLS;c++){if((c+r)%3===0)continue;let free=true;for(let j=0;j<4;j++)for(let i=0;i<4;i++)if(G.grid[(r*4+j)*GW+c*4+i])free=false;if(!free)continue;
+    const x=c*T+32,y=r*T+32;if(G.tanks.some(t=>mine(t)&&Math.abs(t.x-x)<70&&Math.abs(t.y-y)<70))continue;if((G.sheds||[]).some(d=>d.c===c&&d.r===r))continue;if(G.drops[0]&&Math.abs(G.drops[0].x-x)<48&&Math.abs(G.drops[0].y-y)<48)continue;
+    for(let j=0;j<4;j++)for(let i=0;i<4;i++){G.grid[(r*4+j)*GW+c*4+i]=WATER;D.cells.push([c*4+i,r*4+j])}puff(x,y,3,sprayTex,30)}
+  paintWalls(0,(r-1)*T,W,3*T);
+  for(const t of [...G.tanks])if(!t.arrive&&!hov(t)&&isFoe(t)&&at(t.x/Q|0,t.y/Q|0)===WATER){puff(t.x,t.y,6,sprayTex,24);killTank(t,true)}}
 function startStage(n,demo){
   if(G.wreck)G.angelLost=true;
-  Object.assign(G,{wreck:null,rescued:false,stage:n,demo:!!demo,tanks:[],shells:[],fx:[],drops:[],queue:makeQueue(n),made:0,spawnIn:40,jam:0,fort:0,titan:G.xt||(G.god?TITAN_TIME:0),bossDue:0,frozen:0,mines:[],strikes:[],fortress:null,fortDue:false,carry:0,mapDeaths:0,mapSaved:0,stars:null,saved:G.saved||0,specIn:240,artyAt:0,waveBoss:0,back:0,relay:true,endIn:0,t:0,shake:0,note:"",noteT:0});
-  if(G.horde)G.level=3;fitField();G.night=!demo&&(G.daily?G.dailyNight:!G.horde&&n%4===0);G.weather=demo?null:G.daily?G.dailyWeather:G.horde?null:n%4===2?"rain":n%4===3?"sand":null;G.storm=0;G.stormIn=900;loadMap(n);spawnHero();if(!demo&&G.angelMode&&!G.angelLost)spawnAngel(BX+2*T+32,BY+32,0,true);if(!demo){if(G.daily||G.god||G.horde)say(G.daily?"Daily challenge":G.god?"God mode":"Last stand");else{const c=STORY[(n-1)%STORY.length];sayTwo("Map "+n+": "+c[0],c[1],230)}run={stage:n,score:G.score,lives:G.lives,level:G.level,horde:G.horde,god:G.god,fast:G.fast,mon:G.mon,daily:G.daily,dailyNight:G.dailyNight,dailyWeather:G.dailyWeather,angelMode:G.angelMode,angelLost:G.angelLost,cheated:G.cheated}}hud()}
+  Object.assign(G,{wreck:null,rescued:false,stage:n,demo:!!demo,tanks:[],shells:[],fx:[],drops:[],queue:makeQueue(n),made:0,spawnIn:40,jam:0,fort:0,titan:G.xt||(G.god?TITAN_TIME:0),bossDue:0,frozen:0,mines:[],strikes:[],fortress:null,fortDue:false,carry:0,mapDeaths:0,mapSaved:0,dark:0,colossus:0,dam:null,wolf:0,sigT:0,stars:null,saved:G.saved||0,specIn:240,artyAt:0,waveBoss:0,back:0,relay:true,endIn:0,t:0,shake:0,note:"",noteT:0});
+  if(G.horde)G.level=3;fitField();G.night=!demo&&(G.daily?G.dailyNight:!G.horde&&n%4===0);G.weather=demo?null:G.daily?G.dailyWeather:G.horde?null:n%4===2?"rain":n%4===3?"sand":null;G.storm=0;G.stormIn=900;loadMap(n);spawnHero();setupSpecial();if(!demo&&G.angelMode&&!G.angelLost)spawnAngel(BX+2*T+32,BY+32,0,true);if(!demo){if(G.daily||G.god||G.horde)say(G.daily?"Daily challenge":G.god?"God mode":"Last stand");else{const c=STORY[(n-1)%STORY.length];sayTwo("Map "+n+": "+c[0],c[1],230)}run={stage:n,score:G.score,lives:G.lives,level:G.level,horde:G.horde,god:G.god,fast:G.fast,mon:G.mon,daily:G.daily,dailyNight:G.dailyNight,dailyWeather:G.dailyWeather,angelMode:G.angelMode,angelLost:G.angelLost,cheated:G.cheated}}hud()}
 function say(s){G.note=s;G.sub="";G.noteT=110}
 function sayTwo(a,b,n=200){G.note=a;G.sub=b;G.noteT=n}
 // hover: counts down, throws spray over water, and sets a tank down on the nearest dry ground when it ends
@@ -712,7 +755,7 @@ function hitWall(s){
   const px=DX[s.dir],py=DY[s.dir],fx=s.x+px*5,fy=s.y+py*5;let hit=0,ci,cj;
   for(const o of [-5,5]){const i=Math.floor((fx+(px?0:o))/Q),j=Math.floor((fy+(py?0:o))/Q),v=at(i,j);if(v===-1||v===BRICK||v===STEEL||v===STONE||v===TITAN||v===BASE){hit=hit===BASE?hit:v;ci=i;cj=j}}
   if(!hit)return false;
-  if(hit===BASE){if(!s.hero&&G.relay&&!G.titan)loseRelay();return true}
+  if(hit===BASE){if(s.hero&&s.from&&s.from.hero&&!G.demo)relayPrank();if(!s.hero&&G.relay&&!G.titan)loseRelay();return true}
   let broke=0,rang=0,worn=0;const deep=s.steel?2:1,c=px?Math.round(s.y/Q):Math.round(s.x/Q);
   for(let d=0;d<deep;d++)for(let o=-2;o<2;o++){
     const i=px?ci+px*d:c+o,j=px?c+o:cj+py*d,v=at(i,j);
@@ -722,6 +765,9 @@ function hitWall(s){
   if(broke){paintWalls(fx-64,fy-64,128,128);puff(fx,fy,4,dust,14);sfx("brick");for(let i=0;i<3;i++){gg.fillStyle=pick(["#7d3a24","#54291b"]);gg.fillRect(fx+rnd(-26,26),fy+rnd(-26,26),rnd(2,6),rnd(2,5))}}
   else if(s.hero&&(rang||hit===-1))sfx("steel");
   G.fx.push({img:fire,add:1,x:fx,y:fy,r:20,gr:.8,life:9,max:9});if(rang)chips(fx,fy,5,["#ffd9a0","#fff2d0"]);return true}
+function relayPrank(){G.prank=(G.prank||0)+1;
+  if(G.prank===3)sayTwo("Radio: Hold your fire, Sergeant!","That's our relay you're hitting.",160);
+  if(G.prank===10){if(!store.eggRelay){store.eggRelay=1;store.medals=(store.medals||0)+1;save()}sayTwo("Radio: Fine. Have a medal.","For persistence.",170)}}
 function loseRelay(){G.relay=false;boom(BX+32,BY+32,true);G.endIn=130;G.won=false}
 function killTank(t,quiet){
   boom(t.x,t.y);G.tanks.splice(G.tanks.indexOf(t),1);
@@ -871,7 +917,7 @@ function step(){
   G.t++;if(G.noteT)G.noteT--;if(G.shake>.2)G.shake*=.88;else G.shake=0;
   if(G.t%40===0){gg.globalAlpha=.025;gg.drawImage(ground0,(W-TW)/2,0);gg.globalAlpha=1}
   if(G.jam)G.jam--;if(G.fort&&!--G.fort)ringWalls(BRICK);if(G.titan&&!--G.titan){ringWalls(G.horde?STONE:BRICK);say("Guard gone")}
-  if(G.frozen)G.frozen--;hoverStep();wreckStep();weatherStep();if(G.xt&&!G.fortress&&!--G.xt)endExtreme();extremeStep()
+  if(G.frozen)G.frozen--;hoverStep();wreckStep();weatherStep();if(G.xt&&!G.fortress&&!--G.xt)endExtreme();extremeStep();specialStep()
   if(G.back&&!--G.back){const x=BX-2*T+32,y=BY+32;if(G.tanks.some(o=>Math.abs(o.x-x)<SZ&&Math.abs(o.y-y)<SZ))G.back=10;else spawnHero()}
   if(G.bossDue){const x=pick(doors())*T+32;if(!G.tanks.some(o=>Math.abs(o.x-x)<SZ+4&&Math.abs(o.y-32)<SZ+4)){G.bossDue--;const t=newTank("boss",x,32,2);t.speed*=D().spd;t.carrier=true;t.hp=t.max=G.xt?Math.min(15,3+3*G.xwave):MONSTER_HP;G.tanks.push(t);hud()}}
   const foes=G.tanks.filter(t=>isFoe(t)&&!KINDS[t.kind].special).length,cap=(G.horde?Math.min(12,7+G.stage):Math.min(6,3+(G.stage+1>>1)))+D().cap,gates=doors();
@@ -907,6 +953,7 @@ function finish(){
   if(G.won&&!G.daily&&!G.horde&&!G.cheated){const ms=missions(G.stage,false),key="m"+((G.stage-1)%MAPS.length+1);store.stars=store.stars||{};const had=store.stars[key]||0;let got=0;ms.forEach((x,i)=>{if(x[1])got|=1<<i});const fresh=got&~had;G.stars={ms,fresh:[0,1,2].filter(i=>fresh>>i&1).length};store.stars[key]=had|got;store.medals=(store.medals||0)+G.stars.fresh}
   if(!G.won&&G.daily){const d=store.daily||{};if(d.date!==G.daily)Object.assign(d,{date:G.daily,best:0,done:false});if(!G.cheated&&G.score>d.best)d.best=G.score;store.daily=d}
   if(G.won)jingle("clear");
+  G.wolf=G.won&&!G.daily&&!G.horde&&!G.cheated&&G.lives===1&&(G.lives0||3)>1;if(G.wolf)store.medals=(store.medals||0)+1;
   if(G.won){G.lives=Math.max(1,G.lives);store.open=Math.max(store.open,Math.min(MAPS.length,G.stage+1));save();G.mode="clear";menu()}
   else{save();run=null;G.mode="over";jingle("over");menu()}}
 
@@ -944,6 +991,7 @@ function drawTank0(t){
 function weatherStep(){
   if(G.weather!=="sand")return;
   if(G.storm){if(!--G.storm)G.stormIn=1800}else if(!--G.stormIn){G.storm=720;say("Sandstorm");sfx("fall")}}
+const holiday=(()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11&&day>=24||m===0&&day<=1})()||location.hash==="#snow",flakes=[...Array(110)].map(()=>[Math.random(),Math.random(),.5+Math.random(),Math.random()*6]);
 const drops=[...Array(150)].map(()=>[Math.random(),Math.random(),.6+Math.random()*.6]);
 function hole(x,y,r,a=1){const s=dg.createRadialGradient(x,y,0,x,y,r);s.addColorStop(0,`rgba(0,0,0,${a})`);s.addColorStop(1,"rgba(0,0,0,0)");dg.fillStyle=s;dg.fillRect(x-r,y-r,2*r,2*r)}
 function overlays(){
@@ -951,6 +999,7 @@ function overlays(){
     for(const d of drops){if(!calm){d[1]+=.018*d[2];d[0]+=.004;if(d[1]>1){d[1]-=1;d[0]=Math.random()}}const x=(d[0]%1)*W,y=d[1]*H;g.moveTo(x,y);g.lineTo(x-6,y+20*d[2])}g.stroke();
     const e=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.hypot(W,H)*.55);e.addColorStop(0,"rgba(16,22,30,0)");e.addColorStop(1,"rgba(16,22,30,.62)");g.fillStyle=e;g.fillRect(0,0,W,H)}
   const sand=G.weather==="sand"&&G.storm?Math.min(1,Math.min(G.storm,720-G.storm)/120):0;
+  if(holiday){g.fillStyle="rgba(250,252,255,.85)";for(const f of flakes){if(!calm){f[1]+=f[2]*.0016;f[0]+=Math.sin(G.t*.02+f[3])*.0006;if(f[1]>1){f[1]-=1;f[0]=Math.random()}}g.beginPath();g.arc(((f[0]%1)+1)%1*W,f[1]*H,1.5+f[2]*2,0,7);g.fill()}}
   if(!G.night&&!sand)return;
   dg.globalCompositeOperation="source-over";dg.clearRect(0,0,W,H);dg.fillStyle=G.night?"rgba(4,7,14,.88)":`rgba(176,138,88,${.82*sand})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation="destination-out";
   for(const t of G.tanks)if(mine(t)&&!t.arrive){hole(t.x,t.y,G.night?95:230);if(G.night){const a=t.dir*1.5708-1.5708,s=dg.createRadialGradient(t.x,t.y,10,t.x,t.y,330);s.addColorStop(0,"rgba(0,0,0,.95)");s.addColorStop(1,"rgba(0,0,0,0)");dg.fillStyle=s;dg.beginPath();dg.moveTo(t.x,t.y);dg.arc(t.x,t.y,330,a-.42,a+.42);dg.closePath();dg.fill()}}
@@ -1023,7 +1072,7 @@ list("gAngel",[[tankTex.angel[0],"Angel tank","Fires three double-damage shells 
   if(k==="night"){q.fillStyle="rgba(4,7,14,.85)";q.fillRect(0,0,128,128);const s=q.createRadialGradient(64,90,4,64,90,90);s.addColorStop(0,"rgba(255,240,200,.75)");s.addColorStop(1,"rgba(255,240,200,0)");q.fillStyle=s;q.beginPath();q.moveTo(64,96);q.arc(64,96,100,-2,-1.14);q.fill()}
   if(k==="rain"){q.fillStyle="rgba(18,28,40,.3)";q.fillRect(0,0,128,128);q.strokeStyle="rgba(205,222,238,.7)";q.lineWidth=3;q.beginPath();for(let i=0;i<14;i++){const x=(i*37)%128,y=(i*53)%110;q.moveTo(x,y);q.lineTo(x-8,y+26)}q.stroke()}
   if(k==="sand"){q.fillStyle="rgba(176,138,88,.75)";q.fillRect(0,0,128,128);q.strokeStyle="rgba(240,210,160,.7)";q.lineWidth=3;q.beginPath();for(let i=0;i<9;i++){const y=i*14+6;q.moveTo((i*29)%60,y);q.lineTo((i*29)%60+70,y+5)}q.stroke()}return c};
-list("gField",[["ice","Ice","From map 3 on. Tanks speed up and keep sliding after you let go."],["mud","Mud","Slows every tank to about half speed."],["bridge","Bridges","Cross the water. Any explosion breaks them, and a tank standing on the broken part sinks."],["rain","Rain","Maps 2 and 6. The edges of the field get hard to see."],["sand","Sandstorm","Maps 3 and 7. Every 30 seconds or so a storm hides everything beyond your own tank."],["night","Night","Maps 4 and 8. Only headlights, gunfire, fires and power-ups light the field, so enemies hide in the dark."]].map(r=>[tile(r[0]),r[1],r[2]]))}
+list("gField",[["ice","Ice","From map 3 on. Tanks speed up and keep sliding after you let go."],["mud","Mud","Slows every tank to about half speed."],["bridge","Bridges","Cross the water. Any explosion breaks them, and a tank standing on the broken part sinks."],["rain","Rain","Maps 2, 6, 10 and 14. The edges of the field get hard to see."],["sand","Sandstorm","Maps 3, 7, 11 and 15. Every 30 seconds or so a storm hides everything beyond your own tank."],["night","Night","Maps 4, 8, 12 and 16. Only headlights, gunfire, fires and power-ups light the field, so enemies hide in the dark."]].map(r=>[tile(r[0]),r[1],r[2]]))}
 {const t=document.createElement("table"),rows=[["","Easy","Medium","Hard"],["Starting tanks","5","3","2"],["Enemies per map","75%","100%","125%"],["Enemy speed","82%","100%","115%"],["Enemy firing","60%","100%","150%"],["Enemies at once","1 fewer","normal","1 more"],["Supply drops","every 3rd","every 4th","every 5th"],["Points","75%","100%","150%"]];
   for(const [i,row] of rows.entries()){const tr=t.insertRow();for(const c of row){const td=document.createElement(i?"td":"th");td.textContent=c;tr.append(td)}}t.className="dtab";$("gDiff").append(t)}
 list("gGod",[[tankTex.monster[0],"Monster tank","Fires three shells side by side, each with double damage. Drives straight through brick and takes six hits. A Gun upgrade repairs it."]]);
@@ -1041,7 +1090,7 @@ function menu(){
   const dd=store.daily&&store.daily.date===(G.daily||today())?store.daily:null,dl=dd&&dd.best?` Today's best ${dd.best.toLocaleString()}.`:"";
   const [h,p,b]=G.daily&&m!=="title"?{pause:["Paused","Daily challenge: the same map and rules for everyone today. Garage upgrades are off.","Resume"],clear:["Daily cleared",`Score ${G.score.toLocaleString()}.`+dl+(G.dailyMedals?" +2 medals.":""),"Play again"],over:[G.relay?"Out of tanks":"Relay lost",`Score ${G.score.toLocaleString()}.`+dl,"Try again"]}[m]:{title:["Rubble Guard","Hold the yard. Keep enemy shells off the radio relay."+best+(store.medals?` Medals ${store.medals}.`:""),"Play"],
     pause:["Paused",D().name+" difficulty. Enemies carrying a light drop supplies when destroyed.","Resume"],
-    clear:G.stage%MAPS.length===0&&!G.horde&&!G.god?["The valley holds","Reinforcements have reached the relay and the Iron Pact is falling back. Prisoners brought home: "+(G.homeTotal||0)+". Crews lost: "+(G.crew||0)+". Score "+G.score.toLocaleString()+".","Keep fighting"]:["Map cleared",`Score ${G.score.toLocaleString()}.`+(G.stars&&G.stars.fresh?` +${G.stars.fresh} medal${G.stars.fresh>1?"s":""}.`:""),"Next map"],
+    clear:!G.horde&&!G.god&&G.stage===8?["The valley holds","Reinforcements have reached the relay and the Iron Pact is falling back. Prisoners brought home: "+(G.homeTotal||0)+". Crews lost: "+(G.crew||0)+". Now we take the fight to them.","Begin the counterattack"]:!G.horde&&!G.god&&G.stage%16===0?["Victory","The Iron Colossus has fallen and the Iron Pact has surrendered. Prisoners brought home: "+(G.homeTotal||0)+". Crews lost: "+(G.crew||0)+". Score "+G.score.toLocaleString()+". The 7th Rubble Guard will be remembered.","Keep fighting"]:["Map cleared",`Score ${G.score.toLocaleString()}.`+(G.stars&&G.stars.fresh?` +${G.stars.fresh} medal${G.stars.fresh>1?"s":""}.`:"")+(G.wolf?" Lone wolf: +1 medal.":""),"Next map"],
     over:[G.relay?"Out of tanks":"Relay lost",`You reached ${G.horde?"wave":"map"} ${G.stage} with ${G.score.toLocaleString()} points.`+best,G.horde?"Try again":"Try map "+G.stage+" again"]}[m];
   $("mTitle").textContent=h;if(m==="title")$("mTitle").insertAdjacentHTML("beforeend",FLAG);$("mText").textContent=p;$("mGo").textContent=b;$("mQuit").hidden=m==="title";diffUI(m);$("mHorde").hidden=$("mGod").hidden=$("mAngel").hidden=$("mDaily").hidden=$("mGarage").hidden=$("mStory").hidden=m!=="title";
   const ms=$("mStars");ms.textContent="";const list=m==="clear"&&G.stars?G.stars.ms:m==="pause"&&!G.daily&&!G.horde?missions(G.stage,true):null;
@@ -1055,7 +1104,7 @@ function startDaily(){
   const seed=today(),rand=srand(seed);G.daily=seed;G.horde=G.god=G.angelMode=false;
   const map=1+(rand()*MAPS.length|0);G.dailyNight=rand()<.35;G.dailyWeather=[null,"rain","sand"][rand()*3|0];const lv=rand()*3|0;
   fresh(map);G.level=lv;hud()}
-function fresh(n){G.lives0=D().lives+up("spare");G.xt=0;G.hover=0;G.crew=0;G.homeTotal=0;G.fast=G.mon=G.angelLost=false;G.ups=0;G.wreck=null;G.cheated=false;G.score=0;G.lives=G.lives0;G.level=0;G.back=0;startStage(n)}
+function fresh(n){G.lives0=D().lives+up("spare");G.xt=0;G.hover=0;G.crew=0;G.homeTotal=0;G.prank=0;G.fast=G.mon=G.angelLost=false;G.ups=0;G.wreck=null;G.cheated=false;G.score=0;G.lives=G.lives0;G.level=0;G.back=0;startStage(n)}
 const canFull=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
 // ask for full screen first, so the field is built for the final size
 async function goFull(){if(!canFull||!store.full||document.fullscreenElement||!area().touch)return;
@@ -1079,7 +1128,7 @@ $("mGuide").onclick=()=>{$("guide").hidden=false;$("guide").scrollTop=0;$("gBack
 $("rBack").onclick=()=>{$("garage").hidden=true;menu()};
 function garage(){
   const med=store.medals||0,owned=store.paints||[0];$("rMedals").textContent="Medals "+med;
-  $("rPaint").textContent="";PAINTS.forEach((p,i)=>{const b=document.createElement("button"),c=document.createElement("canvas"),n=document.createElement("b"),q=document.createElement("small");c.width=c.height=128;
+  $("rPaint").textContent="";PAINTS.forEach((p,i)=>{if(p[5]&&!store.eggGold&&(store.paint||0)!==i)return;const b=document.createElement("button"),c=document.createElement("canvas"),n=document.createElement("b"),q=document.createElement("small");c.width=c.height=128;
     const keep={...KINDS.hero};Object.assign(KINDS.hero,{hull:p[1],dark:p[2],lite:p[3]});c.getContext("2d").drawImage(makeTank("hero",0,1),0,0);Object.assign(KINDS.hero,keep);
     const have=owned.includes(i);n.textContent=p[0];q.textContent=(store.paint||0)===i?"In use":have?"Owned":p[4]+" medals";b.setAttribute("aria-pressed",(store.paint||0)===i);b.disabled=!have&&med<p[4];b.append(c,n,q);
     b.onclick=()=>{if(!have){store.medals-=p[4];store.paints=[...owned,i]}store.paint=i;save();applyPaint();buildSprites();garage()};$("rPaint").append(b)});
@@ -1132,6 +1181,18 @@ function layout(){
   side($("pad"),p,!store.swap);side($("fire"),f,store.swap)}
 let sizeT;addEventListener("resize",()=>{layout();clearTimeout(sizeT);sizeT=setTimeout(()=>{if(G.mode==="title")startStage(G.stage,true)},250)});
 
+/* ============ easter eggs ============ */
+const toastEl=document.createElement("div");toastEl.id="toast";toastEl.hidden=true;document.body.appendChild(toastEl);let toastT;
+function toast(t){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,2800)}
+// tap the title flag 5 times quickly: golden paint in the garage
+let flagTaps=[];$("mTitle").addEventListener("click",e=>{if(!e.target.closest(".flag"))return;const now=Date.now();flagTaps=flagTaps.filter(x=>now-x<3000).concat(now);if(flagTaps.length>=5){flagTaps=[];if(!store.eggGold){store.eggGold=1;save();toast("Golden paint unlocked in the Garage")}else toast("You already found this one")}});
+// the classic code (up up down down left right left right B A), or tap "7th Rubble Guard" on the story screen 7 times: newsreel mode
+function newsreel(on){store.newsreel=on;save();cv.style.filter=on?"sepia(.85) contrast(1.15) brightness(.95)":"";toast(on?"Newsreel mode on":"Newsreel mode off")}
+if(store.newsreel)cv.style.filter="sepia(.85) contrast(1.15) brightness(.95)";
+const KONAMI="ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,KeyB,KeyA";let kbuf=[];
+addEventListener("keydown",e=>{kbuf=kbuf.concat(e.code).slice(-10);if(kbuf.join()===KONAMI){kbuf=[];newsreel(!store.newsreel)}});
+let tagTaps=[];$("sTag").addEventListener("click",()=>{const now=Date.now();tagTaps=tagTaps.filter(x=>now-x<4000).concat(now);if(tagTaps.length>=7){tagTaps=[];newsreel(!store.newsreel)}});
+if(holiday)setTimeout(()=>toast("Happy holidays from the 7th Rubble Guard"),1500);
 let last=0,acc=0;
 // Bluetooth and USB controllers: stick or D-pad to drive, A or X (or any face button) to fire, Start to pause
 let padWas={dir:-1,fire:false,start:false},padOn=false;
@@ -1172,7 +1233,7 @@ function boot(d){
   requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({run:G.mode==="title"||G.mode==="over"?null:run}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-window.rubble={makeHover,landing,steal,shoot,solid,hov,skin,killTank,getAc:()=>ac,makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
+window.rubble={shedStep,special,damStep,relayPrank,spawnArty,makeHover,landing,steal,shoot,solid,hov,skin,killTank,getAc:()=>ac,makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
 }
 </script>
 </body>

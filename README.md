@@ -6,7 +6,7 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 
 ## Play modes
 
-- **Maps:** eight maps that get harder.
+- **Maps:** 16 maps in two acts with a story, "The Last Relay" and "The Counterattack", including dramatic set pieces. See SECRETS.md for spoilers.
 - **Last stand:** level 4 gun and stone walls against endless waves.
 - **God mode:** a monster tank with three guns, against an enemy monster at the end of every wave.
 - **Extreme god mode:** an ultra-rare drop, with artillery, minelayers, bomb trucks and the Fortress.

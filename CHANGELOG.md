@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 - 2026-12-22
+- Act two, "The Counterattack": 8 new maps (9-16) with their own layouts and story lines. Clearing map 8 now leads into the counterattack, and map 16 ends the war. Players who already cleared map 8 have map 9 unlocked.
+- Undocumented set pieces on maps 9, 11, 12, 13, 14, 15 and 16, including a dam that floods the field and a final battle against the Iron Colossus.
+- Easter eggs: golden paint, newsreel mode, a developer's signature, a radio that objects to being shot, a goat, a lone wolf medal and holiday snow. Spoilers in SECRETS.md.
+- The third mission on prisoner maps is now "Rescue every prisoner group".
+
 ## 0.15.1 - 2026-12-22
 - Small "Hosted on Vercel" badge in the corner of the main menu, shown only on the website.
 
