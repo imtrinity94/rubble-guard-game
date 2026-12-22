@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2 - 2026-12-22
+- Fixed: on some phones the player's tank could disappear or flicker, leaving only its shadow and health bar. Sprites now stay in normal memory and are redrawn automatically if the phone clears them.
+
 ## 0.7.1 - 2026-12-21
 - Only one artillery gun at a time, at least 25 seconds between guns, and slower firing.
 - Missiles are now small cartoon rockets with a lighter smoke trail.

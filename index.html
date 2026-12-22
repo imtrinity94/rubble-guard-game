@@ -161,7 +161,7 @@ const $=i=>document.getElementById(i);
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return [c,c.getContext("2d")]};
+const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return [c,c.getContext("2d",w*h<=82944?{willReadFrequently:true}:undefined)]};
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let store={best:0,open:1,sound:true,music:true,swap:false,full:true};
 try{Object.assign(store,JSON.parse(localStorage.getItem("rubble-guard")||"{}"))}catch(e){}
@@ -300,7 +300,12 @@ const fire=makePuff([[0,"rgba(255,250,215,1)"],[.25,"rgba(255,196,84,.95)"],[.6,
 const smoke=makePuff([[0,"rgba(26,22,20,.75)"],[.6,"rgba(32,28,26,.4)"],[1,"rgba(32,28,26,0)"]]);
 const dust=makePuff([[0,"rgba(178,140,112,.6)"],[1,"rgba(150,120,98,0)"]]);
 const glow=makePuff([[0,"rgba(255,170,80,.8)"],[.4,"rgba(255,120,40,.28)"],[1,"rgba(255,90,20,0)"]]);
-const tankTex={},dropTex={};for(const k in KINDS)tankTex[k]=[0,1,2].map(f=>makeTank(k,f));for(let l=0;l<4;l++)tankTex["hero"+l]=[0,1,2].map(f=>makeTank("hero",f,l));for(const [k,l] of [["monster",4],["boss",4],["extreme",5]])tankTex[k]=[0,1,2].map(f=>makeTank(k,f,l));dropTex.extreme=makeDrop("extreme");for(const k of ["miner","bomb"])tankTex[k]=[0,1,2].map(f=>makeTruck(k,f));tankTex.arty=[0,1,2].map(makeArty);const fortTex=makeFortress(),turretTex=makeTurret();const [fortIcon,fig]=mk(288,288);fig.drawImage(fortTex,0,0);for(const [x,y] of [[72,196],[216,196],[144,92]]){fig.save();fig.translate(x,y);fig.rotate(Math.PI);fig.drawImage(turretTex,-64,-68,128,128);fig.restore()}const skin=t=>tankTex[t.hero?(G.xt?"extreme":G.god?"monster":"hero"+G.level):t.kind];for(const k of DROPS)dropTex[k]=makeDrop(k);
+const tankTex={},dropTex={};
+// sprites can be wiped by the phone's graphics memory (seen on Android): rebuild them when that happens
+function buildSprites(){for(const k in KINDS)tankTex[k]=[0,1,2].map(f=>makeTank(k,f));for(let l=0;l<4;l++)tankTex["hero"+l]=[0,1,2].map(f=>makeTank("hero",f,l));for(const [k,l] of [["monster",4],["boss",4],["extreme",5]])tankTex[k]=[0,1,2].map(f=>makeTank(k,f,l));dropTex.extreme=makeDrop("extreme");for(const k of ["miner","bomb"])tankTex[k]=[0,1,2].map(f=>makeTruck(k,f));tankTex.arty=[0,1,2].map(makeArty);for(const k of DROPS)dropTex[k]=makeDrop(k)}
+buildSprites();
+const blank=c=>{try{return c.getContext("2d").getImageData(c.width>>1,c.height>>1,1,1).data[3]===0}catch(e){return false}};
+const fortTex=makeFortress(),turretTex=makeTurret();const [fortIcon,fig]=mk(288,288);fig.drawImage(fortTex,0,0);for(const [x,y] of [[72,196],[216,196],[144,92]]){fig.save();fig.translate(x,y);fig.rotate(Math.PI);fig.drawImage(turretTex,-64,-68,128,128);fig.restore()}const skin=t=>tankTex[t.hero?(G.xt?"extreme":G.god?"monster":"hero"+G.level):t.kind];
 const [ground,gg]=mk(W,H),[walls,wg]=mk(W,H),[canopy,cg]=mk(W,H);
 
 /* ============ sound (synthesised) ============ */
@@ -730,7 +735,8 @@ $("mMusic").onclick=()=>{store.music=!store.music;save();wake();menu()};
 $("mSwap").onclick=()=>{store.swap=!store.swap;save();layout()};
 $("maps").onclick=e=>{const n=+e.target.dataset.n;if(n){from=n;menu()}};
 const pause=()=>{if(G.mode==="play"){G.mode="pause";menu()}};
-$("pauseBtn").onclick=pause;document.addEventListener("visibilitychange",()=>document.hidden&&pause());
+$("pauseBtn").onclick=pause;document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else checkAt=119});
+cv.addEventListener("contextrestored",()=>{repair();gg.drawImage(ground0,(W-TW)/2,0);paintWalls(0,0,W,H)});
 
 // touch pad: the whole zone is live, direction is measured from the pad centre
 const padZone=$("padZone"),fireZone=$("fireZone");let padId=null,fireId=null;
@@ -771,14 +777,18 @@ function frame(now){
   requestAnimationFrame(frame);acc+=Math.min(100,now-last);last=now;
   const live=G.mode==="play"||G.mode==="title"&&!calm;let n=0;
   while(acc>=16.66){acc-=16.66;if(live&&(G.mode==="play"||G.mode==="title")&&n++<5)step()}
-  draw()}
+  draw();
+  // every 2 seconds: if the player's or an enemy's picture has been wiped, redraw all sprites and the field
+  if(++checkAt%120===0){const h=G.tanks.find(t=>t.hero),e=G.tanks.find(t=>!t.hero&&!KINDS[t.kind].special);if(h&&blank(skin(h)[0])||e&&blank(skin(e)[0]))repair()}}
+let checkAt=0;
+function repair(){buildSprites();if(blank(walls)&&G.grid.some(v=>v))paintWalls(0,0,W,H)}
 function boot(d){
   toTitle();
   if(d&&d.run){Object.assign(G,{score:d.run.score,lives:d.run.lives,level:d.run.level,horde:!!d.run.horde,god:!!d.run.god,fast:!!d.run.fast,cheated:!!d.run.cheated});startStage(d.run.stage);G.mode="pause";menu()}
   requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({run:G.mode==="title"||G.mode==="over"?null:run}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-window.rubble={goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
+window.rubble={repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
 }
 </script>
 </body>
