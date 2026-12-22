@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 - 2026-12-22
+- New Hover tank power-up (maps with water only): for 30 seconds your tank becomes a hover tank on an air skirt with twin fans and glides over water. It sets down on the nearest shore if time runs out over water, and shows a countdown for the last 10 seconds. Hover versions of the monster and extreme tanks too.
+- The enemy monster tank can take the Hover drop and cross water.
+- Your shells now hit an enemy wherever they touch its body, including the corners. Enemy shells still miss when they only clip a corner of your tank.
+- Story: "The Last Relay". An intro screen before map 1 (shown once, and from the new Story button), a title and line for each map, crew and prisoner moments, a tribute when the angel crew falls, and an ending after map 8 with prisoners saved and crews lost.
+
 ## 0.14.0 - 2026-12-22
 - Normal battle is now quiet: just a low bed of soft pads and bass under the game sounds, with no melody, drums or arpeggio.
 - The full music now only comes in for big moments: the enemy monster tank (dark synth theme), and the Fortress and Extreme god mode (cinematic theme).

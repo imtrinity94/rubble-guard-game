@@ -101,6 +101,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   </div>
   <div class="row">
     <button class="btn" id="mQuit" hidden>Main menu</button>
+    <button class="btn" id="mStory">Story</button>
     <button class="btn" id="mCheat" hidden>Cheat: full power</button>
   </div>
   <div class="row wrap">
@@ -150,15 +151,30 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .uprow .btn{min-width:110px;min-height:44px;flex:none}
 .uprow .btn:disabled{opacity:.45}
 </style>
+<style>
+#story{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(#14110fd9,#14110ff7);overflow:auto;touch-action:pan-y}
+#story[hidden]{display:none}#story>div{max-width:520px;width:100%}
+#story small{display:block;color:#d9532c;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+#story h2{font:400 clamp(36px,10vw,52px)/1 "Saira Stencil One",Impact,sans-serif;margin:0 0 16px}
+#story p{margin:0 0 14px;color:#ddd2c7;font-size:18px}#story .btn{width:100%;margin-top:10px}
+</style>
+<div id="story" hidden><div>
+  <small>7th Rubble Guard</small>
+  <h2>The Last Relay</h2>
+  <p>The Iron Pact, an alliance of three foreign armies, has crossed the border. Its tanks are rolling through the industrial yards of the valley.</p>
+  <p>Only one radio relay is still calling for help. The soldiers they captured are held in sheds along the way.</p>
+  <p>You are the last tank crew of the 7th Rubble Guard. Hold the relay until reinforcements arrive, and bring every prisoner home.</p>
+  <button class="btn main" id="sGo">Roll out</button>
+</div></div>
 <div id="guide" hidden><div>
   <header><h2>Tanks and powers</h2><button class="btn" id="gBack">Back</button></header>
   <h3>Your tank: 4 gun levels</h3><p>Each Gun upgrade drop adds a level. Losing a tank sends you back to level 1, except in Last stand. Two more Gun upgrades after level 4 turn your tank into a monster tank until it is destroyed (not in Last stand).</p><div id="gHero"></div>
-  <h3>Enemy tanks: 5 types</h3><p>Any enemy with a red light leaves a supply drop when destroyed.</p><div id="gFoe"></div>
-  <h3>Powers: 7 supply drops and one ultra-rare</h3><p>Drive over a drop within 15 seconds to use it at once.</p><div id="gDrop"></div>
+  <h3>Enemy tanks: 5 types</h3><p>The Iron Pact, an alliance of three foreign armies, has crossed the border. Any enemy with a red light leaves a supply drop when destroyed.</p><div id="gFoe"></div>
+  <h3>Powers: 9 supply drops and one ultra-rare</h3><p>Drive over a drop within 15 seconds to use it at once.</p><div id="gDrop"></div>
   <h3>Last stand</h3><p>You start with the level 4 gun and stone walls around the relay, against endless waves of up to 12 tanks at a time. Stone cracks and breaks after repeated enemy hits. A Reinforce drop rebuilds it.</p>
   <h3>Angel mode</h3><div id="gAngel"></div><p style="margin-top:10px">The normal maps, with an angel tank on your side for the whole game. You score double points while it is alive, and each Gun upgrade repairs it.</p><p style="margin-top:10px">If it is destroyed it leaves a wreck. Park next to the wreck for 3 seconds to rescue it, once per map. Lose it a second time on the same map, or leave a wreck behind when the map ends, and it is gone for good. An Angel tank drop brings it back straight away.</p>
   <h3>God mode</h3><div id="gGod"></div><p style="margin-top:10px">Your base starts behind titanium that nothing can break for 50 seconds, with a countdown above it. Then it turns to stone. A Reinforce drop brings the titanium back for another 50 seconds.</p><p style="margin-top:10px">Enemies can grab Gun upgrade drops here, and no other power. Arrows above an enemy show how many it has taken, so get there first.</p><p style="margin-top:10px">An enemy monster tank arrives at the end of every wave. Destroy it to start the next one.</p>
-  <h3>Extreme god mode</h3><div id="gX"></div><p style="margin-top:10px">Starts with 1 minute 30 seconds, and ends early if your tank is destroyed. Each monster you destroy adds 20 seconds, up to 2 minutes 30 seconds. The base gets a platinum guard for the same time.</p><p style="margin-top:10px">A new monster arrives 20 seconds after the last one is gone. They take 6 bullets, then 9, 12 and 15, and come in pairs from the third time.</p><div id="gX2"></div><p style="margin-top:10px">The enemy monster tank turns powers against you. Gun upgrade repairs it. Armour shields it. Air strike takes three of your hits. Jam freezes you for 4 seconds. Extra tank calls three more enemies. Speed makes it faster. Reinforce weakens your base guard.</p>
+  <h3>Extreme god mode</h3><div id="gX"></div><p style="margin-top:10px">Starts with 1 minute 30 seconds, and ends early if your tank is destroyed. Each monster you destroy adds 20 seconds, up to 2 minutes 30 seconds. The base gets a platinum guard for the same time.</p><p style="margin-top:10px">A new monster arrives 20 seconds after the last one is gone. They take 6 bullets, then 9, 12 and 15, and come in pairs from the third time.</p><div id="gX2"></div><p style="margin-top:10px">The enemy monster tank turns powers against you. Gun upgrade repairs it. Armour shields it. Air strike takes three of your hits. Jam freezes you for 4 seconds. Extra tank calls three more enemies. Speed makes it faster. Hover lets it cross water for 30 seconds. Reinforce weakens your base guard.</p>
   <h3>The battlefield</h3><div id="gField"></div>
   <h3>Prisoners</h3><p>Each map in the normal game and Angel mode has two sheds with prisoners. Drive into a shed to pick them up, then bring them home to your base: 1,000 points for each shed, and an extra tank for every two. If your tank is destroyed on the way, they are lost.</p>
   <h3>Difficulty</h3><p>Choose Easy, Medium or Hard on the main menu. It applies to every mode except the daily challenge, which is always Medium.</p><div id="gDiff"></div>
@@ -206,8 +222,8 @@ const KINDS={
   gunner:{hull:"#8370a0",dark:"#40354e",lite:"#bba6d2",mark:"#f0c9b8",speed:1.9,hp:1,shell:11.5,pts:300},
   heavy: {hull:"#65625f",dark:"#2c2a29",lite:"#a8a39e",mark:"#e0b13c",speed:1.3,hp:4,shell:7,pts:400}
 };
-const DROPS=["upgrade","strike","armour","fortify","jam","tank","speed","angel"];
-const DROP_TEXT={upgrade:"Gun upgraded",strike:"Air strike",armour:"Armour",fortify:"Relay walls reinforced",jam:"Enemies jammed",tank:"Extra tank",extreme:"Extreme god mode",speed:"Speed boost",angel:"Angel tank"};
+const DROPS=["upgrade","strike","armour","fortify","jam","tank","speed","angel","hover"];
+const DROP_TEXT={upgrade:"Gun upgraded",strike:"Air strike",armour:"Armour",fortify:"Relay walls reinforced",jam:"Enemies jammed",tank:"Extra tank",extreme:"Extreme god mode",speed:"Speed boost",angel:"Angel tank",hover:"Hover tank"};
 
 /* ============ helpers ============ */
 const $=i=>document.getElementById(i);
@@ -310,6 +326,34 @@ function makeTank(kind,frame,lv=0){
   g.fillStyle=k.mark;if(kind==="hero"){for(let i=0;i<=lv;i++)g.fillRect(22,30+i*3.6,8,2.2)}else if(kind==="heavy"){g.fillRect(19,45,26,2.6)}else if(mons){for(let i=0;i<3;i++)g.fillRect(21,30+i*4,8,2.6);g.fillRect(hx+3,54,hw-6,2.4)}else{g.beginPath();g.moveTo(25,31);g.lineTo(30,35);g.lineTo(25,39);g.fill()}
   for(let i=0;i<14;i++){g.fillStyle=`rgba(${pick(["20,12,6","255,240,220"])},.22)`;g.fillRect(rnd(hx,hx+hw-4),rnd(12,56),rnd(1,5),rnd(.6,1.6))}
   grain(g,128,128,16);return c}
+// hover tank: no tracks; a black rubber air skirt all round, two ducted fans at the back, the same guns as your tank
+function makeHover(frame,lv=0,K){
+  const k=K||KINDS.hero,[c,g]=mk(128,128);g.scale(2,2);
+  // air skirt with its segments
+  rr(g,2,5,60,57,16,"#141210");rr(g,4,7,56,53,14,"#2b2724");
+  g.strokeStyle="#45403b";g.lineWidth=1.2;for(let i=0;i<10;i++){const a=i/10*6.283+frame*.21;g.beginPath();g.moveTo(32+Math.cos(a)*22,33+Math.sin(a)*21);g.lineTo(32+Math.cos(a)*29,33+Math.sin(a)*27);g.stroke()}
+  g.fillStyle="rgba(255,255,255,.12)";g.fillRect(14,7,36,1.5);
+  // hull: rounded wedge, lighter at the nose
+  const s=g.createLinearGradient(10,0,54,0);s.addColorStop(0,k.lite);s.addColorStop(.22,k.hull);s.addColorStop(1,k.dark);
+  g.beginPath();g.moveTo(20,10);g.lineTo(44,10);g.quadraticCurveTo(53,12,54,22);g.lineTo(54,50);g.quadraticCurveTo(54,56,48,56);g.lineTo(16,56);g.quadraticCurveTo(10,56,10,50);g.lineTo(10,22);g.quadraticCurveTo(11,12,20,10);g.closePath();g.fillStyle=s;g.fill();g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=1.2;g.stroke();
+  g.fillStyle="rgba(255,255,255,.2)";g.fillRect(20,11,24,1.4);
+  // side air vents
+  g.fillStyle="rgba(0,0,0,.45)";for(const x of [13,47])for(let i=0;i<4;i++)g.fillRect(x,24+i*4,4,1.6);
+  // two ducted fans at the back, blades turning with the frame
+  for(const x of [21,43]){g.fillStyle=k.dark;g.beginPath();g.arc(x,50,8.4,0,7);g.fill();g.fillStyle="#141210";g.beginPath();g.arc(x,50,6.6,0,7);g.fill();
+    g.strokeStyle="#8d857c";g.lineWidth=2;g.lineCap="round";for(let b=0;b<3;b++){const a=b*2.094+frame*.7;g.beginPath();g.moveTo(x,50);g.lineTo(x+Math.cos(a)*5.6,50+Math.sin(a)*5.6);g.stroke()}
+    g.fillStyle=k.lite;g.beginPath();g.arc(x,50,1.6,0,7);g.fill();g.strokeStyle="rgba(255,255,255,.25)";g.lineWidth=.8;g.beginPath();g.arc(x,50,8.4,3.6,5.8);g.stroke()}
+  // guns: same as your tank's level
+  const bw=6.5,b=g.createLinearGradient(32-bw/2,0,32+bw/2,0);b.addColorStop(0,k.lite);b.addColorStop(.4,k.hull);b.addColorStop(1,"#171412");
+  if(lv<2){const top=lv?0:6;g.fillStyle="rgba(0,0,0,.35)";g.fillRect(32-bw/2+3,top+4,bw,24);g.fillStyle=b;g.fillRect(32-bw/2,top,bw,28);rr(g,32-bw/2-(lv?3:1.5),top,bw+(lv?6:3),lv?5:6,1.5,k.dark)}
+  else for(const x of lv===5?[17,27,37,47]:lv===4?[20,44,32]:[25,39]){const w=lv===5?6.5:lv>=3?8:5.5;g.fillStyle="#171412";g.fillRect(x-w/2-1,0,w+2,28);g.fillStyle=k.hull;g.fillRect(x-w/2,0,w,28);g.fillStyle=k.lite;g.fillRect(x-w/2,0,1.8,28);rr(g,x-w/2-1.5,0,w+3,lv>=3?8:5,1.5,lv>=4?k.mark:lv===3?"#f3ece4":k.dark)}
+  // low flat turret
+  g.fillStyle="rgba(0,0,0,.4)";g.beginPath();g.ellipse(35,33,13,11,0,0,7);g.fill();
+  const t=g.createRadialGradient(26,26,2,32,31,15);t.addColorStop(0,k.lite);t.addColorStop(.55,k.hull);t.addColorStop(1,k.dark);g.fillStyle=t;g.beginPath();g.ellipse(32,31,13,11,0,0,7);g.fill();g.strokeStyle="rgba(0,0,0,.6)";g.stroke();
+  g.fillStyle=k.dark;g.beginPath();g.arc(36,34,4,0,7);g.fill();
+  // cyan hover stripes
+  g.fillStyle="#62d2e6";g.fillRect(11,43,5,2);g.fillRect(48,43,5,2);if(lv>=4){g.fillStyle=k.mark;for(let i=0;i<3;i++)g.fillRect(21,27+i*4,8,2.6);g.fillRect(14,57,36,2.2)}else for(let i=0;i<=lv;i++)g.fillRect(22,27+i*3.4,7,2);
+  grain(g,128,128,14);return c}
 function makeTruck(kind,frame){
   const k=KINDS[kind],[c,g]=mk(128,128);g.scale(2,2);
   for(const x of [12,45])for(const y of [8,34,48]){rr(g,x,y,7,12,2,"#191715");g.fillStyle="#7d746a";g.fillRect(x+1,y+1+(frame*3),5,1.6)}
@@ -383,12 +427,14 @@ function makeDrop(kind){
   if(kind==="speed"){g.moveTo(26,10);g.lineTo(13,26);g.lineTo(22,26);g.lineTo(19,37);g.lineTo(33,20);g.lineTo(24,20);g.closePath();g.fill()}
   if(kind==="angel"){g.lineWidth=2.6;g.ellipse(23,12,8,3,0,0,7);g.stroke();g.beginPath();g.moveTo(22,20);g.quadraticCurveTo(10,16,9,24);g.quadraticCurveTo(13,23,12,30);g.quadraticCurveTo(18,27,22,31);g.closePath();g.moveTo(24,20);g.quadraticCurveTo(36,16,37,24);g.quadraticCurveTo(33,23,34,30);g.quadraticCurveTo(28,27,24,31);g.closePath();g.fill()}
   if(kind==="extreme"){g.fillStyle="#ffd27a";g.moveTo(11,32);g.lineTo(10,15);g.lineTo(17,22);g.lineTo(23,11);g.lineTo(29,22);g.lineTo(36,15);g.lineTo(35,32);g.closePath();g.fill()}
+  if(kind==="hover"){g.lineWidth=2.4;for(const x of [16,30]){g.beginPath();g.arc(x,27,6,0,7);g.stroke();g.beginPath();g.moveTo(x-4,27);g.lineTo(x+4,27);g.moveTo(x,23);g.lineTo(x,31);g.stroke()}g.beginPath();g.moveTo(9,15);g.quadraticCurveTo(23,8,37,15);g.stroke();g.fillRect(12,36,22,3)}
   if(kind==="tank"){g.moveTo(23,13);g.lineTo(23,33);g.moveTo(13,23);g.lineTo(33,23);g.lineWidth=5;g.stroke()}
   return c}
 
 const ground0=makeGround(),[brickTex,brickDark]=makeBricks(),steelTex=makeSteel(),waterTex=makeWater(),stoneTex=makeStone(),shedTex=[makeShed(false),makeShed(true)],titanTex=makeTitan(),platTex=makeTitan(true),trees=[makeTree(),makeTree(),makeTree()],relayTex=makeRelay();
 const fire=makePuff([[0,"rgba(255,250,215,1)"],[.25,"rgba(255,196,84,.95)"],[.6,"rgba(226,84,24,.6)"],[1,"rgba(120,20,0,0)"]]);
 const smoke=makePuff([[0,"rgba(26,22,20,.75)"],[.6,"rgba(32,28,26,.4)"],[1,"rgba(32,28,26,0)"]]);
+const sprayTex=makePuff([[0,"rgba(235,250,250,.85)"],[.5,"rgba(210,238,242,.4)"],[1,"rgba(200,235,240,0)"]]);
 const dust=makePuff([[0,"rgba(178,140,112,.6)"],[1,"rgba(150,120,98,0)"]]);
 const glow=makePuff([[0,"rgba(255,170,80,.8)"],[.4,"rgba(255,120,40,.28)"],[1,"rgba(255,90,20,0)"]]);
 const tankTex={},dropTex={};
@@ -401,10 +447,10 @@ const DIFF={easy:{name:"Easy",spd:.82,fire:.6,shell:.85,count:.75,cap:-1,gap:1.3
 const D=()=>DIFF[G.daily?"medium":store.diff||"medium"]||DIFF.medium;
 const up=k=>G.daily?0:(store.ups||{})[k]||0;
 function applyPaint(){const p=PAINTS[store.paint||0]||PAINTS[0];Object.assign(KINDS.hero,{hull:p[1],dark:p[2],lite:p[3]})}
-function buildSprites(){for(const k in KINDS)tankTex[k]=[0,1,2].map(f=>makeTank(k,f));for(let l=0;l<4;l++)tankTex["hero"+l]=[0,1,2].map(f=>makeTank("hero",f,l));for(const [k,l] of [["angel",4],["monster",4],["boss",4],["extreme",5]])tankTex[k]=[0,1,2].map(f=>makeTank(k,f,l));dropTex.extreme=makeDrop("extreme");for(const k of ["miner","bomb"])tankTex[k]=[0,1,2].map(f=>makeTruck(k,f));tankTex.arty=[0,1,2].map(makeArty);for(const k of DROPS)dropTex[k]=makeDrop(k)}
+function buildSprites(){for(const k in KINDS)tankTex[k]=[0,1,2].map(f=>makeTank(k,f));for(let l=0;l<4;l++)tankTex["hero"+l]=[0,1,2].map(f=>makeTank("hero",f,l));for(const [k,l] of [["angel",4],["monster",4],["boss",4],["extreme",5]])tankTex[k]=[0,1,2].map(f=>makeTank(k,f,l));for(let l=0;l<4;l++)tankTex["hover"+l]=[0,1,2].map(f=>makeHover(f,l));for(const [k,l,c] of [["hoverM",4,"monster"],["hoverX",5,"extreme"],["hoverB",4,"boss"]])tankTex[k]=[0,1,2].map(f=>makeHover(f,l,KINDS[c]));dropTex.extreme=makeDrop("extreme");for(const k of ["miner","bomb"])tankTex[k]=[0,1,2].map(f=>makeTruck(k,f));tankTex.arty=[0,1,2].map(makeArty);for(const k of DROPS)dropTex[k]=makeDrop(k)}
 applyPaint();buildSprites();
 const blank=c=>{try{return c.getContext("2d").getImageData(c.width>>1,c.height>>1,1,1).data[3]===0}catch(e){return false}};
-const fortTex=makeFortress(),turretTex=makeTurret();const [fortIcon,fig]=mk(288,288);fig.drawImage(fortTex,0,0);for(const [x,y] of [[72,196],[216,196],[144,92]]){fig.save();fig.translate(x,y);fig.rotate(Math.PI);fig.drawImage(turretTex,-64,-68,128,128);fig.restore()}const skin=t=>tankTex[t.hero?(G.xt?"extreme":G.god||G.mon?"monster":"hero"+G.level):t.kind];
+const fortTex=makeFortress(),turretTex=makeTurret();const [fortIcon,fig]=mk(288,288);fig.drawImage(fortTex,0,0);for(const [x,y] of [[72,196],[216,196],[144,92]]){fig.save();fig.translate(x,y);fig.rotate(Math.PI);fig.drawImage(turretTex,-64,-68,128,128);fig.restore()}const skin=t=>tankTex[t.hero?(G.hover?(G.xt?"hoverX":G.god||G.mon?"hoverM":"hover"+G.level):G.xt?"extreme":G.god||G.mon?"monster":"hero"+G.level):t.kind==="boss"&&t.hover?"hoverB":t.kind];
 const [floorL,fg]=mk(W,H),[darkL,dg]=mk(W,H),[ground,gg]=mk(W,H),[walls,wg]=mk(W,H),[canopy,cg]=mk(W,H);
 
 /* ============ sound (synthesised) ============ */
@@ -521,6 +567,7 @@ const XT=5400; // extreme god mode and its platinum guard: 90 seconds
 const mon=()=>G.god||G.xt>0||G.mon,big=t=>t.hero?mon():t.kind==="boss"||!!t.friend;
 const isFoe=t=>!t.hero&&!t.friend,mine=t=>!!(t.hero||t.friend);
 const hero=()=>G.tanks.find(t=>t.hero);
+const hov=t=>t.hero?G.hover>0:!!t.hover;
 const at=(cx,cy)=>cx<0||cy<0||cx>=GW||cy>=GH?-1:G.grid[cy*GW+cx];
 function fillGrid(x,y,w,h,v){for(let j=y/Q;j<(y+h)/Q;j++)for(let i=x/Q;i<(x+w)/Q;i++)if(i>=0&&j>=0&&i<GW&&j<GH)G.grid[j*GW+i]=v}
 const inRing=(i,j)=>j*Q>=BY-32&&i*Q>=BX-32&&i*Q<BX+96;
@@ -573,11 +620,11 @@ const floorAt=(x,y)=>G.floor?G.floor[(y/T|0)*COLS+(x/T|0)]||0:0;
 function breakBridges(x,y,rad){
   let n=0;for(let j=Math.floor((y-rad)/Q);j<=(y+rad)/Q;j++)for(let i=Math.floor((x-rad)/Q);i<=(x+rad)/Q;i++)if(at(i,j)===BRIDGE&&Math.hypot(i*Q+8-x,j*Q+8-y)<rad){G.grid[j*GW+i]=WATER;n++}
   if(!n)return;paintWalls(x-rad-16,y-rad-16,2*rad+32,2*rad+32);say("Bridge destroyed");
-  for(const t of [...G.tanks])if(!t.arrive&&at(t.x/Q|0,t.y/Q|0)===WATER){puff(t.x,t.y,6,dust,24);killTank(t)}}
+  for(const t of [...G.tanks])if(!t.arrive&&!hov(t)&&at(t.x/Q|0,t.y/Q|0)===WATER){puff(t.x,t.y,6,dust,24);killTank(t)}}
 function shedStep(t){
   for(const d of G.sheds||[])if(d.full&&Math.abs(d.x-t.x)<46&&Math.abs(d.y-t.y)<46){d.full=false;G.carry++;say("Prisoners aboard: bring them to base");sfx("get")}
-  if(G.carry&&Math.hypot(t.x-BX-32,t.y-BY-32)<130){const n=G.carry;G.carry=0;G.mapSaved+=n;if(!G.demo)G.score+=1000*n;G.fx.push({text:1000*n,x:t.x,y:t.y-30,vy:-.5,life:70,max:70});G.saved+=n;
-    if(G.saved>=2){G.saved-=2;G.lives++;say("Prisoners safe: extra tank")}else say("Prisoners safe");sfx("win");hud()}}
+  if(G.carry&&Math.hypot(t.x-BX-32,t.y-BY-32)<130){const n=G.carry;G.carry=0;G.mapSaved+=n;G.homeTotal=(G.homeTotal||0)+n;if(!G.demo)G.score+=1000*n;G.fx.push({text:1000*n,x:t.x,y:t.y-30,vy:-.5,life:70,max:70});G.saved+=n;
+    if(G.saved>=2){G.saved-=2;G.lives++;sayTwo("They're home","Prisoners safe. Extra tank.",170)}else sayTwo("They're home","Prisoners safe.",170);sfx("win");hud()}}
 function paintWalls(x,y,w,h){
   x=Math.max(0,x-32);y=Math.max(0,y-32);w=Math.min(W-x,w+64);h=Math.min(H-y,h+64);
   const i0=Math.max(0,(x/Q|0)-1),j0=Math.max(0,(y/Q|0)-1),i1=Math.min(GW-1,(x+w)/Q|0),j1=Math.min(GH-1,(y+h)/Q|0);
@@ -602,15 +649,26 @@ function paintWalls(x,y,w,h){
 function newTank(kind,x,y,dir){const k=KINDS[kind];return {kind,hero:kind==="hero",x,y,dir,speed:k.speed||2.5,hp:k.hp||1,cool:30,think:0,arrive:kind==="hero"?0:70,armour:0,walk:0,moving:false,flash:0,recoil:0}}
 function spawnHero(){const t=newTank("hero",BX-2*T+32,BY+32,0);t.armour=Math.max(200,up("armour")*300);if(mon())t.hp=MONSTER_HP;t.speed=(G.fast?FAST:2.5)*(1+.06*up("engine"));G.tanks.push(t)}
 function makeQueue(n){const total=Math.round((G.horde?20+n*10:Math.min(24,10+n*2))*D().count),q=[],hard=Math.min(5,G.horde?n+1:n-1);for(let i=0;i<total;i++){const r=Math.random();if(Math.random()<(G.horde||n>=3?.1:0)){q.push("ghost");continue}q.push(r<.08*hard?"heavy":r<.16*hard?"gunner":r<.16*hard+.28?"scout":"line")}return q}
+const STORY=[["The Yard","They took the bridge at dawn. Hold here."],["Rain Line","The storm hides them. Listen for their engines."],["Sand and Steel","Our scouts are in those sheds. Bring them back."],["Blackout","The power's cut. Fight by the light of your guns."],["The Crossing","The river is theirs. Take it back."],["Iron Rain","They've brought artillery. Keep moving."],["The Long Night","No one is coming tonight. It's just us."],["Last Relay","If the relay falls, the valley falls. Hold."]];
 function startStage(n,demo){
   if(G.wreck)G.angelLost=true;
   Object.assign(G,{wreck:null,rescued:false,stage:n,demo:!!demo,tanks:[],shells:[],fx:[],drops:[],queue:makeQueue(n),made:0,spawnIn:40,jam:0,fort:0,titan:G.xt||(G.god?TITAN_TIME:0),bossDue:0,frozen:0,mines:[],strikes:[],fortress:null,fortDue:false,carry:0,mapDeaths:0,mapSaved:0,stars:null,saved:G.saved||0,specIn:240,artyAt:0,waveBoss:0,back:0,relay:true,endIn:0,t:0,shake:0,note:"",noteT:0});
-  if(G.horde)G.level=3;fitField();G.night=!demo&&(G.daily?G.dailyNight:!G.horde&&n%4===0);G.weather=demo?null:G.daily?G.dailyWeather:G.horde?null:n%4===2?"rain":n%4===3?"sand":null;G.storm=0;G.stormIn=900;loadMap(n);spawnHero();if(!demo&&G.angelMode&&!G.angelLost)spawnAngel(BX+2*T+32,BY+32,0,true);if(!demo){say(G.daily?"Daily challenge":G.angelMode?"Angel mode":G.god?"God mode":G.horde?"Last stand":"Map "+n);run={stage:n,score:G.score,lives:G.lives,level:G.level,horde:G.horde,god:G.god,fast:G.fast,mon:G.mon,daily:G.daily,dailyNight:G.dailyNight,dailyWeather:G.dailyWeather,angelMode:G.angelMode,angelLost:G.angelLost,cheated:G.cheated}}hud()}
-function say(s){G.note=s;G.noteT=110}
+  if(G.horde)G.level=3;fitField();G.night=!demo&&(G.daily?G.dailyNight:!G.horde&&n%4===0);G.weather=demo?null:G.daily?G.dailyWeather:G.horde?null:n%4===2?"rain":n%4===3?"sand":null;G.storm=0;G.stormIn=900;loadMap(n);spawnHero();if(!demo&&G.angelMode&&!G.angelLost)spawnAngel(BX+2*T+32,BY+32,0,true);if(!demo){if(G.daily||G.god||G.horde)say(G.daily?"Daily challenge":G.god?"God mode":"Last stand");else{const c=STORY[(n-1)%STORY.length];sayTwo("Map "+n+": "+c[0],c[1],230)}run={stage:n,score:G.score,lives:G.lives,level:G.level,horde:G.horde,god:G.god,fast:G.fast,mon:G.mon,daily:G.daily,dailyNight:G.dailyNight,dailyWeather:G.dailyWeather,angelMode:G.angelMode,angelLost:G.angelLost,cheated:G.cheated}}hud()}
+function say(s){G.note=s;G.sub="";G.noteT=110}
+function sayTwo(a,b,n=200){G.note=a;G.sub=b;G.noteT=n}
+// hover: counts down, throws spray over water, and sets a tank down on the nearest dry ground when it ends
+function hoverStep(){
+  if(G.hover){G.hover--;if(G.hover===600)say("Hover: 10 seconds left");if(!G.hover){const h=hero();if(h)landing(h)}}
+  for(const t of [...G.tanks]){if(t.hover&&!--t.hover)landing(t);if(hov(t)&&!t.arrive&&G.t%3===0&&at(t.x/Q|0,t.y/Q|0)===WATER)G.fx.push({img:sprayTex,x:t.x+rnd(-38,38),y:t.y+rnd(-38,38),vx:rnd(-.6,.6),vy:rnd(-.6,.6),r:rnd(6,13),gr:.3,life:24,max:24})}}
+function landing(t){
+  if(!solid(t.x,t.y))return;let best=null,bd=1e9;
+  for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const x=Math.round((t.x+dx*32)/32)*32,y=Math.round((t.y+dy*32)/32)*32,d=Math.hypot(x-t.x,y-t.y);
+    if(d<bd&&x>=32&&y>=32&&x<=W-32&&y<=H-32&&!solid(x,y)&&!G.tanks.some(o=>o!==t&&Math.abs(o.x-x)<SZ&&Math.abs(o.y-y)<SZ)){bd=d;best=[x,y]}}
+  if(!best){killTank(t);return}puff(t.x,t.y,8,sprayTex,26);t.x=best[0];t.y=best[1];puff(t.x,t.y,4,dust,22);if(t.hero)say("Back on land")}
 let run=null;
 
 /* ============ rules ============ */
-function solid(x,y){const a=(x-SZ/2)/Q|0,b=(x+SZ/2-.01)/Q|0,c=(y-SZ/2)/Q|0,d=(y+SZ/2-.01)/Q|0;if(x<SZ/2||y<SZ/2||x>W-SZ/2||y>H-SZ/2)return true;for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const v=at(i,j);if(v&&v!==BRIDGE)return true}return false}
+function solid(x,y,fly){const a=(x-SZ/2)/Q|0,b=(x+SZ/2-.01)/Q|0,c=(y-SZ/2)/Q|0,d=(y+SZ/2-.01)/Q|0;if(x<SZ/2||y<SZ/2||x>W-SZ/2||y>H-SZ/2)return true;for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const v=at(i,j);if(v&&v!==BRIDGE&&!(fly&&v===WATER))return true}return false}
 function bump(t,x,y){const f=G.fortress;if(f){const nx=Math.abs(f.x-x),ny=Math.abs(f.y-y);if(nx<92&&ny<92&&Math.max(nx,ny)<Math.max(Math.abs(f.x-t.x),Math.abs(f.y-t.y)))return true}for(const o of G.tanks)if(o!==t){const nx=Math.abs(o.x-x),ny=Math.abs(o.y-y);if(nx<SZ&&ny<SZ&&Math.max(nx,ny)<Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y)))return true}return false}
 function crush(t,x,y){
   if(!big(t)&&t.kind!=="bomb")return;let n=0;
@@ -619,13 +677,13 @@ function crush(t,x,y){
 function turn(t,d){
   if(t.dir===d)return;const side=(t.dir+d)%2===1;t.dir=d;if(!side)return;
   const s=v=>Math.round(v/32)*32;const x=d%2?t.x:clamp(s(t.x),32,W-32),y=d%2?clamp(s(t.y),32,H-32):t.y;
-  crush(t,x,y);if(!solid(x,y)&&!bump(t,x,y)){t.x=x;t.y=y}}
+  crush(t,x,y);if(!solid(x,y,hov(t))&&!bump(t,x,y)){t.x=x;t.y=y}}
 function drive(t){
   const f=floorAt(t.x,t.y),sp=t.speed*(f===2?.55:f===1?1.2:1);
   const x=clamp(t.x+DX[t.dir]*sp,SZ/2,W-SZ/2),y=clamp(t.y+DY[t.dir]*sp,SZ/2,H-SZ/2);
   t.moving=true;t.walk+=sp;if(f===2&&G.t%9===0)G.fx.push({img:dust,x:t.x-DX[t.dir]*28,y:t.y-DY[t.dir]*28,r:12,gr:.4,life:24,max:30});
   crush(t,x,y);
-  if(x===t.x&&y===t.y||solid(x,y)||bump(t,x,y))return false;
+  if(x===t.x&&y===t.y||solid(x,y,hov(t))||bump(t,x,y))return false;
   t.x=x;t.y=y;
   if((t.walk|0)%6<t.speed){gg.save();gg.translate(t.x,t.y);gg.rotate(t.dir*1.5708);gg.fillStyle="rgba(14,10,8,.13)";gg.fillRect(-27,22,10,3);gg.fillRect(17,22,10,3);gg.restore()}
   return true}
@@ -664,10 +722,10 @@ function loseRelay(){G.relay=false;boom(BX+32,BY+32,true);G.endIn=130;G.won=fals
 function killTank(t,quiet){
   boom(t.x,t.y);G.tanks.splice(G.tanks.indexOf(t),1);
   if(t.friend){angelDown(t);hud();return}
-  if(t.hero){G.mapDeaths++;if(G.carry&&!G.demo){G.carry=0;G.sheds.forEach(d=>{if(!d.full&&!d.done)d.lost=true})}G.fast=false;G.mon=false;G.ups=0;if(!G.horde)G.level=0;if(G.xt)endExtreme();if(!G.demo){G.lives--;try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}if(G.lives>0||G.demo)G.back=70;else if(!G.endIn){G.endIn=110;G.won=false}}
+  if(t.hero){G.mapDeaths++;if(G.carry&&!G.demo){G.carry=0;G.sheds.forEach(d=>{if(!d.full&&!d.done)d.lost=true})}G.fast=false;G.mon=false;G.hover=0;G.ups=0;if(!G.horde)G.level=0;if(G.xt)endExtreme();if(!G.demo){G.lives--;try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}if(G.lives>0){G.crew=(G.crew||0)+1;sayTwo("Crew "+G.crew+" gave everything","The next crew rolls out.",170)}}if(G.lives>0||G.demo)G.back=70;else if(!G.endIn){G.endIn=110;G.won=false}}
   else{if(!quiet&&!G.demo){const pts=Math.round(KINDS[t.kind].pts*D().pts)*(G.angelMode&&G.tanks.some(o=>o.friend)?2:1);G.score+=pts;G.fx.push({text:pts,x:t.x,y:t.y,vy:-.5,life:50,max:50})}if(t.kind==="arty")G.artyAt=G.t+1500;if(t.carrier)addDrop();if(t.kind==="boss"&&G.xt){G.xkills++;addTime(1200)}}
   hud()}
-function addDrop(){for(let i=0;i<80;i++){const x=(Math.random()*COLS|0)*T+32,y=(1+Math.random()*(ROWS-2)|0)*T+32;let water=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=at((x+a*20)/Q|0,(y+b*20)/Q|0);if(v===WATER||v===STEEL||v===STONE||v===TITAN||v===BASE)water=1}if(!water){G.drops=[{kind:Math.random()<.02?"extreme":G.god&&Math.random()<.4?"upgrade":pick(DROPS),x,y,life:900}];return}}}
+function addDrop(){for(let i=0;i<80;i++){const x=(Math.random()*COLS|0)*T+32,y=(1+Math.random()*(ROWS-2)|0)*T+32;let water=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=at((x+a*20)/Q|0,(y+b*20)/Q|0);if(v===WATER||v===STEEL||v===STONE||v===TITAN||v===BASE)water=1}if(!water){G.drops=[{kind:Math.random()<.02?"extreme":G.god&&Math.random()<.4?"upgrade":pick(DROPS.filter(k=>k!=="hover"||G.grid.includes(WATER))),x,y,life:900}];return}}}
 function take(d){
   sfx("get");if(!G.demo)G.score+=500;const k=d.kind,h=hero();say(DROP_TEXT[k]);
   if(k==="upgrade"){const a=G.tanks.find(t=>t.friend);if(a&&G.angelMode)a.hp=a.max;
@@ -677,7 +735,7 @@ function take(d){
     else if(h){h.armour=400;if(mon())h.hp=MONSTER_HP}}
   if(k==="strike")G.tanks.filter(t=>isFoe(t)&&!t.arrive).forEach(t=>{if(t.kind==="boss"&&(t.hp-=3)>0){t.flash=20;return}t.carrier=false;killTank(t)});
   if(k==="strike"&&G.fortress)hitGun(G.fortress,G.fortress.guns.find(u=>u.hp>0),6);if(k==="armour"&&h)h.armour=600;if(k==="jam")G.jam=480;if(k==="tank"&&!G.demo)G.lives++;
-  if(k==="fortify")fortify();if(k==="extreme")goExtreme();if(k==="angel")callAngel();if(k==="speed"&&h){if(G.fast)h.armour=Math.max(h.armour,300);G.fast=true;h.speed=FAST*(1+.06*up("engine"))}hud()}
+  if(k==="fortify")fortify();if(k==="extreme")goExtreme();if(k==="angel")callAngel();if(k==="hover"&&h)G.hover=1800;if(k==="speed"&&h){if(G.fast)h.armour=Math.max(h.armour,300);G.fast=true;h.speed=FAST*(1+.06*up("engine"))}hud()}
 // the angel: a friendly monster tank
 function spawnAngel(x,y,life,keep){
   for(const [a,b] of [[0,0],[64,0],[-64,0],[0,-64],[128,0],[-128,0],[0,-128],[64,-64],[-64,-64],[192,0],[-192,0],[0,-192]]){
@@ -686,7 +744,7 @@ function spawnAngel(x,y,life,keep){
   return null}
 function angelDown(t){
   if(!t.keep){say("Angel tank destroyed");return}
-  if(G.rescued){G.angelLost=true;say("Angel lost for good")}else{G.wreck={x:t.x,y:t.y,hold:0};say("Park by the wreck to rescue it")}}
+  if(G.rescued){G.angelLost=true;sayTwo("The angel crew has fallen","We will not forget them.",200)}else{G.wreck={x:t.x,y:t.y,hold:0};say("Park by the wreck to rescue it")}}
 function angelLeaves(t){G.tanks.splice(G.tanks.indexOf(t),1);puff(t.x,t.y,8,dust,30);say("Angel tank leaves");hud()}
 function callAngel(){
   const a=G.tanks.find(t=>t.friend),h=hero();
@@ -780,7 +838,7 @@ function endExtreme(){G.xt=0;G.bossIn=0;const h=hero();if(h&&!G.god&&!G.mon)h.hp
 function steal(t,d){
   const k=d.kind,h=hero();G.drops=[];t.flash=20;say("Enemy took "+DROP_TEXT[k].toLowerCase());
   if(k==="upgrade"||k==="extreme")t.hp=t.max;if(k==="armour"||k==="extreme")t.armour=600;
-  if(k==="speed")t.speed=2.4;if(k==="jam")G.frozen=240;if(k==="tank")for(let i=0;i<3;i++)G.queue.unshift("line");
+  if(k==="speed")t.speed=2.4;if(k==="hover")t.hover=1800;if(k==="jam")G.frozen=240;if(k==="tank")for(let i=0;i<3;i++)G.queue.unshift("line");
   if(k==="fortify"){if(G.titan)G.titan=Math.max(1,G.titan-1200);else{G.fort=0;ringWalls(BRICK)}}
   if(k==="strike"&&h&&!h.armour){if((h.hp-=3)>0){h.flash=10;boom(h.x,h.y)}else killTank(h)}hud()}
 function fortify(){if(G.titan&&!G.god){G.titan=Math.min(XT,G.titan+1200)}else if(G.god){G.titan=Math.max(G.titan,TITAN_TIME);ringWalls(TITAN)}else if(G.horde)ringWalls(STONE);else{G.fort=1000;ringWalls(STEEL)}}
@@ -809,7 +867,7 @@ function step(){
   G.t++;if(G.noteT)G.noteT--;if(G.shake>.2)G.shake*=.88;else G.shake=0;
   if(G.t%40===0){gg.globalAlpha=.025;gg.drawImage(ground0,(W-TW)/2,0);gg.globalAlpha=1}
   if(G.jam)G.jam--;if(G.fort&&!--G.fort)ringWalls(BRICK);if(G.titan&&!--G.titan){ringWalls(G.horde?STONE:BRICK);say("Guard gone")}
-  if(G.frozen)G.frozen--;wreckStep();weatherStep();if(G.xt&&!G.fortress&&!--G.xt)endExtreme();extremeStep()
+  if(G.frozen)G.frozen--;hoverStep();wreckStep();weatherStep();if(G.xt&&!G.fortress&&!--G.xt)endExtreme();extremeStep()
   if(G.back&&!--G.back){const x=BX-2*T+32,y=BY+32;if(G.tanks.some(o=>Math.abs(o.x-x)<SZ&&Math.abs(o.y-y)<SZ))G.back=10;else spawnHero()}
   if(G.bossDue){const x=pick(doors())*T+32;if(!G.tanks.some(o=>Math.abs(o.x-x)<SZ+4&&Math.abs(o.y-32)<SZ+4)){G.bossDue--;const t=newTank("boss",x,32,2);t.speed*=D().spd;t.carrier=true;t.hp=t.max=G.xt?Math.min(15,3+3*G.xwave):MONSTER_HP;G.tanks.push(t);hud()}}
   const foes=G.tanks.filter(t=>isFoe(t)&&!KINDS[t.kind].special).length,cap=(G.horde?Math.min(12,7+G.stage):Math.min(6,3+(G.stage+1>>1)))+D().cap,gates=doors();
@@ -829,8 +887,8 @@ function step(){
       if(hitWall(s)||hitFortress(s)){s.dead=1;break}
       if(s.hero){const m=G.mines.find(m=>!m.dead&&Math.abs(m.x-s.x)<18&&Math.abs(m.y-s.y)<18);if(m){m.dead=s.dead=1;blast(m.x,m.y,54,2,hero());break}}
       for(const o of G.shells)if(o!==s&&!o.dead&&o.hero!==s.hero&&Math.abs(o.x-s.x)<11&&Math.abs(o.y-s.y)<11){o.dead=s.dead=1;chips(s.x,s.y,6,["#ffd9a0"])}
-      for(const t of G.tanks)if(!s.dead&&mine(t)!==s.hero&&!t.arrive&&Math.abs(t.x-s.x)<(big(t)?37:30)&&Math.abs(t.y-s.y)<(big(t)?37:30)){s.dead=1;
-        if(t.armour||(t.hp-=big(t)?1:s.dmg)>0){t.flash=6;chips(s.x,s.y,7,["#ffd9a0","#fff2d0"]);sfx("steel")}else killTank(t);break}}}
+      for(const t of G.tanks){const reach=s.hero?(big(t)?45:36):(big(t)?37:30);if(!s.dead&&mine(t)!==s.hero&&!t.arrive&&Math.abs(t.x-s.x)<reach&&Math.abs(t.y-s.y)<reach){s.dead=1;
+        if(t.armour||(t.hp-=big(t)?1:s.dmg)>0){t.flash=6;chips(s.x,s.y,7,["#ffd9a0","#fff2d0"]);sfx("steel")}else killTank(t);break}}}}
   G.shells=G.shells.filter(s=>!s.dead);
   for(const f of G.fx){f.life--;f.x+=f.vx||0;f.y+=f.vy||0;if(f.gr)f.r+=f.gr;if(f.chip){f.vx*=.92;f.vy*=.92;f.rot+=.2}}
   G.fx=G.fx.filter(f=>f.life>0);if(G.fx.length>420)G.fx.splice(0,G.fx.length-420);
@@ -864,7 +922,7 @@ function drawTank0(t){
   if(t.arrive){const k=t.arrive/70;g.save();g.translate(t.x,t.y);g.strokeStyle=`rgba(255,236,214,${1-k*.6})`;g.lineWidth=4;g.setLineDash([14,10]);g.beginPath();g.arc(0,0,14+26*k,0,7);g.stroke();g.globalAlpha=1-k;g.rotate(t.dir*1.5708);g.drawImage(skin(t)[0],-32,-32,64,64);g.restore();return}
   const f=t.moving?(t.walk/3|0)%3:0,b=t.recoil*.6;
   g.save();g.translate(t.x-DX[t.dir]*b,t.y-DY[t.dir]*b);
-  g.fillStyle="rgba(6,4,3,.42)";if(big(t))g.fillRect(-28,-24,68,68);else if(t.kind==="arty"){g.beginPath();g.arc(7,11,29,0,7);g.fill()}else g.fillRect(-23,-20,54,54);
+  g.fillStyle="rgba(6,4,3,.42)";if(hov(t)){g.fillStyle="rgba(6,4,3,.3)";const k=big(t)?72:60;g.fillRect(-k/2+12,-k/2+14,k,k)}else if(big(t))g.fillRect(-28,-24,68,68);else if(t.kind==="arty"){g.beginPath();g.arc(7,11,29,0,7);g.fill()}else g.fillRect(-23,-20,54,54);
   if(t.hero&&G.fast){const l=t.moving?26+G.t%6*2:13,w=big(t)?40:29;g.save();g.rotate(t.dir*1.5708);g.globalCompositeOperation="lighter";for(const x of [-13,13])g.drawImage(fire,x-8,w-6,16,l);g.restore()}
   g.rotate(t.kind==="arty"?t.aim||0:t.dir*1.5708);const z=big(t)?(t.hero&&G.xt?90:82):64;g.drawImage(skin(t)[2-f],-z/2,-z/2,z,z);
   if(t.flash){g.globalCompositeOperation="lighter";g.globalAlpha=.6;g.drawImage(skin(t)[0],-z/2,-z/2,z,z);g.globalAlpha=1;g.globalCompositeOperation="source-over"}
@@ -873,6 +931,7 @@ function drawTank0(t){
   if(t.kind==="heavy"&&t.hp<4){g.fillStyle="#000a";g.fillRect(t.x-22,t.y-42,44,7);g.fillStyle="#f3ece4";g.fillRect(t.x-20,t.y-40,40*t.hp/4,3)}
   if(big(t)){g.fillStyle="#000a";g.fillRect(t.x-34,t.y-56,68,9);g.fillStyle=t.hero?"#ff8a3c":t.friend?"#f2c24e":"#ff5a48";const m=t.max||MONSTER_HP,u=66/m;for(let i=0;i<t.hp;i++)g.fillRect(t.x-32+i*u,t.y-54,u-1.5,5)}
   if(t.hero&&G.carry){g.font='700 20px "Saira Semi Condensed",sans-serif';g.textAlign="center";g.lineWidth=5;g.strokeStyle="#1d1b1a";const c="Prisoners "+G.carry;g.strokeText(c,t.x,t.y+(big(t)?62:52));g.fillStyle="#fff0c8";g.fillText(c,t.x,t.y+(big(t)?62:52))}
+  if(t.hero&&G.hover&&G.hover<600){g.font='700 22px "Saira Semi Condensed",sans-serif';g.textAlign="left";g.lineWidth=5;g.strokeStyle="#1d1b1a";const c=Math.ceil(G.hover/60)+"s";g.strokeText(c,t.x+(big(t)?46:38),t.y-34);g.fillStyle="#62d2e6";g.fillText(c,t.x+(big(t)?46:38),t.y-34)}
   if(t.friend&&!t.arrive){g.strokeStyle="#f2c24e";g.lineWidth=3.5;g.beginPath();g.ellipse(t.x,t.y-66,15,5,0,0,7);g.stroke();
     if(t.life){g.font='700 22px "Saira Semi Condensed",sans-serif';g.textAlign="left";g.lineWidth=5;g.strokeStyle="#1d1b1a";const c=Math.ceil(t.life/60)+"s";g.strokeText(c,t.x+38,t.y-44);g.fillStyle="#f2c24e";g.fillText(c,t.x+38,t.y-44)}}
   if(t.gun){g.strokeStyle="#1d1b1a";for(const [w,c] of [[6,"#1d1b1a"],[3,"#fff0c8"]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();for(let i=0;i<t.gun;i++){const x=t.x+(i-(t.gun-1)/2)*14;g.moveTo(x-5,t.y-38);g.lineTo(x,t.y-44);g.lineTo(x+5,t.y-38)}g.stroke()}}
@@ -932,7 +991,7 @@ function draw(){
   g.setTransform(1,0,0,1,0,0);
   g.drawImage(vign,0,0);
   if(G.titan&&!G.demo){const sec=Math.ceil(G.titan/60),txt=clock(G.titan);g.font='700 28px "Saira Semi Condensed",sans-serif';g.textAlign="center";g.lineWidth=7;g.lineJoin="round";g.strokeStyle="#1d1b1a";g.strokeText(txt,BX+32,BY-42);g.fillStyle=sec<=10?"#ff9c74":"#e6f1ff";g.fillText(txt,BX+32,BY-42)}
-  if(G.noteT&&!G.demo){g.globalAlpha=clamp(G.noteT/25,0,1);g.font='400 58px "Saira Stencil One",Impact,sans-serif';g.textAlign="center";g.lineWidth=10;g.lineJoin="round";g.strokeStyle="#1d1b1a";g.strokeText(G.note,W/2,H*.42,W-60);g.fillStyle="#f3ece4";g.fillText(G.note,W/2,H*.42,W-60);g.globalAlpha=1}}
+  if(G.noteT&&!G.demo){g.globalAlpha=clamp(G.noteT/25,0,1);g.font='400 58px "Saira Stencil One",Impact,sans-serif';g.textAlign="center";g.lineWidth=10;g.lineJoin="round";g.strokeStyle="#1d1b1a";g.strokeText(G.note,W/2,H*.42,W-60);g.fillStyle="#f3ece4";g.fillText(G.note,W/2,H*.42,W-60);if(G.sub){g.font='700 28px "Saira Semi Condensed",sans-serif';g.lineWidth=7;g.strokeText(G.sub,W/2,H*.42+48,W-60);g.fillStyle="#e8dccb";g.fillText(G.sub,W/2,H*.42+48,W-60)}g.globalAlpha=1}}
 const [vign,vg]=mk(W,H);
 function area(){
   const w=innerWidth,h=innerHeight,touch=matchMedia("(any-pointer:coarse)").matches&&!document.body.classList.contains("pad"),tall=h/w>1.12,ctl=touch&&tall?clamp(h*.22,168,204):0;
@@ -967,7 +1026,7 @@ list("gGod",[[tankTex.monster[0],"Monster tank","Fires three shells side by side
 list("gX",[[tankTex.extreme[0],"Your extreme tank","Fires four shells side by side, each with double damage. Crushes brick and takes six hits."],[tankTex.boss[0],"Enemy monster tank","Also comes in God mode. Fires three double-damage shells, crushes brick and hunts every drop. 2,500 points."]]);
 list("gX2",[[tankTex.arty[0],"Artillery","Launches a missile over the walls. Watch it fly: it lands on the red circle after 2 seconds, so move out. The blast costs two hits and hurts enemies too. 500 points."],[tankTex.miner[0],"Minelayer","Fast, unarmed, and drops mines. A mine costs two hits. Shoot mines from a distance or lure enemies onto them. 400 points."],[tankTex.bomb[0],"Bomb truck","Marked with a yellow warning sign. Drives to your base and explodes. It takes 15 seconds off the guard. With no guard it destroys the walls, and then the base. 400 points."],[fortIcon,"Fortress","Comes after you destroy five monsters. Three turrets, 16 bullets each. The Extreme clock stops while it is alive. 10,000 points, plus 1,000 for each turret and 30 more seconds."]]);
 list("gFoe",[["ghost","Ghost","Invisible, from map 3 on. You see it only when it fires or when you get close, and by its tracks. 350 points."],["line","Standard","Slow, one hit. 100 points."],["scout","Scout","The fastest tank, one hit. 200 points."],["gunner","Gunner","Fast shells, one hit. 300 points."],["heavy","Heavy","Slowest, but takes four normal hits. 400 points."]].map(r=>[tankTex[r[0]][0],r[1],r[2]]));
-list("gDrop",[["upgrade","Gun upgrade","Raises your gun one level. At level 4 it gives armour instead."],["strike","Air strike","Destroys every enemy on the field."],["armour","Armour","Blocks all hits for 10 seconds."],["fortify","Reinforce","Rebuilds the relay walls in steel for about 17 seconds. In Last stand it rebuilds the stone."],["jam","Jam","Freezes all enemies for 8 seconds."],["tank","Extra tank","Adds one spare tank."],["speed","Speed boost","Makes you about 45% faster until your tank is destroyed, even on the next map. If you already have it, you get 5 seconds of armour."],["angel","Angel tank","A friendly monster tank fights beside you for 30 seconds. If one is already with you, it is repaired instead."],["extreme","Extreme god mode","Ultra-rare: about 1 drop in 50, in any mode. See below."]].map(r=>[dropTex[r[0]],r[1],r[2]]))}
+list("gDrop",[["upgrade","Gun upgrade","Raises your gun one level. At level 4 it gives armour instead."],["strike","Air strike","Destroys every enemy on the field."],["armour","Armour","Blocks all hits for 10 seconds."],["fortify","Reinforce","Rebuilds the relay walls in steel for about 17 seconds. In Last stand it rebuilds the stone."],["jam","Jam","Freezes all enemies for 8 seconds."],["tank","Extra tank","Adds one spare tank."],["speed","Speed boost","Makes you about 45% faster until your tank is destroyed, even on the next map. If you already have it, you get 5 seconds of armour."],["angel","Angel tank","A friendly monster tank fights beside you for 30 seconds. If one is already with you, it is repaired instead."],["hover","Hover tank","Your tank becomes a hover tank for 30 seconds and glides over water as well as land. If time runs out over water, it lands on the nearest shore. Only on maps with water."],["extreme","Extreme god mode","Ultra-rare: about 1 drop in 50, in any mode. See below."]].map(r=>[dropTex[r[0]],r[1],r[2]]))}
 const FLAG=(()=>{const a="M7 5C12 1 17 1 21.5 5C26 9 31 9 36 5L36 24C31 28 26 28 21.5 24C17 20 12 20 7 24Z",m="M7 5C12 5 17 5 21.5 5C26 5 31 5 35 5L35 24C31 24 26 24 21.5 24C17 24 12 24 7 24Z",b="M7 5C12 9 17 9 21.5 5C26 1 31 1 36 5L36 24C31 20 26 20 21.5 24C17 28 12 28 7 24Z",anim=`<animate attributeName="d" values="${a};${m};${b};${m};${a}" dur="1.4s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>`;
   return `<span class="flag" aria-hidden="true"><svg viewBox="0 0 40 50"><defs><linearGradient id="flagShade" gradientUnits="userSpaceOnUse" x1="7" y1="0" x2="36" y2="0">${"<stop/>".repeat(9)}</linearGradient></defs><path class="cloth" d="${a}" fill="#f3ece4"/><path class="cloth" d="${a}" fill="url(#flagShade)"/><path class="cloth" d="${a}" fill="none" stroke="#1d1b1a" stroke-width="1.4" stroke-linejoin="round"/><rect x="3.4" y="2" width="3.6" height="47" rx="1.4" fill="#8a5a2e" stroke="#3b2a19" stroke-width="1"/><rect x="4.2" y="3" width="1" height="45" fill="#c08a52"/><circle cx="5.2" cy="2.4" r="2.6" fill="#a8763f" stroke="#3b2a19" stroke-width="1"/></svg></span>`})();
 const diffUI=m=>{$("diff").hidden=m!=="title";for(const b of $("diff").children)b.setAttribute("aria-pressed",b.dataset.d===(store.diff||"medium"))};
@@ -978,9 +1037,9 @@ function menu(){
   const dd=store.daily&&store.daily.date===(G.daily||today())?store.daily:null,dl=dd&&dd.best?` Today's best ${dd.best.toLocaleString()}.`:"";
   const [h,p,b]=G.daily&&m!=="title"?{pause:["Paused","Daily challenge: the same map and rules for everyone today. Garage upgrades are off.","Resume"],clear:["Daily cleared",`Score ${G.score.toLocaleString()}.`+dl+(G.dailyMedals?" +2 medals.":""),"Play again"],over:[G.relay?"Out of tanks":"Relay lost",`Score ${G.score.toLocaleString()}.`+dl,"Try again"]}[m]:{title:["Rubble Guard","Hold the yard. Keep enemy shells off the radio relay."+best+(store.medals?` Medals ${store.medals}.`:""),"Play"],
     pause:["Paused",D().name+" difficulty. Enemies carrying a light drop supplies when destroyed.","Resume"],
-    clear:["Map cleared",`Score ${G.score.toLocaleString()}.`+(G.stars&&G.stars.fresh?` +${G.stars.fresh} medal${G.stars.fresh>1?"s":""}.`:""),"Next map"],
+    clear:G.stage%MAPS.length===0&&!G.horde&&!G.god?["The valley holds","Reinforcements have reached the relay and the Iron Pact is falling back. Prisoners brought home: "+(G.homeTotal||0)+". Crews lost: "+(G.crew||0)+". Score "+G.score.toLocaleString()+".","Keep fighting"]:["Map cleared",`Score ${G.score.toLocaleString()}.`+(G.stars&&G.stars.fresh?` +${G.stars.fresh} medal${G.stars.fresh>1?"s":""}.`:""),"Next map"],
     over:[G.relay?"Out of tanks":"Relay lost",`You reached ${G.horde?"wave":"map"} ${G.stage} with ${G.score.toLocaleString()} points.`+best,G.horde?"Try again":"Try map "+G.stage+" again"]}[m];
-  $("mTitle").textContent=h;if(m==="title")$("mTitle").insertAdjacentHTML("beforeend",FLAG);$("mText").textContent=p;$("mGo").textContent=b;$("mQuit").hidden=m==="title";diffUI(m);$("mHorde").hidden=$("mGod").hidden=$("mAngel").hidden=$("mDaily").hidden=$("mGarage").hidden=m!=="title";
+  $("mTitle").textContent=h;if(m==="title")$("mTitle").insertAdjacentHTML("beforeend",FLAG);$("mText").textContent=p;$("mGo").textContent=b;$("mQuit").hidden=m==="title";diffUI(m);$("mHorde").hidden=$("mGod").hidden=$("mAngel").hidden=$("mDaily").hidden=$("mGarage").hidden=$("mStory").hidden=m!=="title";
   const ms=$("mStars");ms.textContent="";const list=m==="clear"&&G.stars?G.stars.ms:m==="pause"&&!G.daily&&!G.horde?missions(G.stage,true):null;
   if(list){for(const [t,ok] of list){const d=document.createElement("div"),i=document.createElement("b");i.textContent=m==="clear"?(ok?"★":"☆"):(ok?"✓":"·");i.className=ok?"ok":"";d.append(i,document.createTextNode(" "+t));ms.append(d)}}ms.hidden=!list;$("mCheat2").hidden=$("mCheat").hidden=m!=="pause";$("mSwap").hidden=document.body.classList.contains("keys");
   $("mFull").hidden=!canFull||document.body.classList.contains("keys");$("mFull").textContent=store.full?"Full screen on":"Full screen off";
@@ -992,14 +1051,18 @@ function startDaily(){
   const seed=today(),rand=srand(seed);G.daily=seed;G.horde=G.god=G.angelMode=false;
   const map=1+(rand()*MAPS.length|0);G.dailyNight=rand()<.35;G.dailyWeather=[null,"rain","sand"][rand()*3|0];const lv=rand()*3|0;
   fresh(map);G.level=lv;hud()}
-function fresh(n){G.lives0=D().lives+up("spare");G.xt=0;G.fast=G.mon=G.angelLost=false;G.ups=0;G.wreck=null;G.cheated=false;G.score=0;G.lives=G.lives0;G.level=0;G.back=0;startStage(n)}
+function fresh(n){G.lives0=D().lives+up("spare");G.xt=0;G.hover=0;G.crew=0;G.homeTotal=0;G.fast=G.mon=G.angelLost=false;G.ups=0;G.wreck=null;G.cheated=false;G.score=0;G.lives=G.lives0;G.level=0;G.back=0;startStage(n)}
 const canFull=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
 // ask for full screen first, so the field is built for the final size
 async function goFull(){if(!canFull||!store.full||document.fullscreenElement||!area().touch)return;
   try{await Promise.race([document.documentElement.requestFullscreen({navigationUI:"hide"}),new Promise(f=>setTimeout(f,700))]);await new Promise(f=>setTimeout(f,180))}catch(e){}}
 let busy=false;const launch=async f=>{if(busy)return;busy=true;wake();await goFull();busy=false;f()};
 $("mFull").onclick=()=>{store.full=!store.full;save();if(!store.full&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});menu()};
-$("mGo").onclick=()=>launch(()=>{const m=G.mode;G.mode="play";if(m==="title"){G.angelMode=false;G.daily=0;fresh(from)}else if(G.daily&&(m==="over"||m==="clear"))startDaily();else{if(m==="over")fresh(G.horde?1:G.stage);if(m==="clear")startStage(G.stage+1)}input.dir=-1;input.fire=false;menu();$("mGo").blur()});
+$("mGo").onclick=()=>{if(G.mode==="title"&&from===1&&!store.storySeen){showStory(()=>$("mGo").click());return}launch(()=>{const m=G.mode;G.mode="play";if(m==="title"){G.angelMode=false;G.daily=0;fresh(from)}else if(G.daily&&(m==="over"||m==="clear"))startDaily();else{if(m==="over")fresh(G.horde?1:G.stage);if(m==="clear")startStage(G.stage+1)}input.dir=-1;input.fire=false;menu();$("mGo").blur()})};
+let storyThen=null;
+function showStory(then){storyThen=then;$("sGo").textContent=then?"Roll out":"Back";$("story").hidden=false;$("sGo").focus({preventScroll:true})}
+$("sGo").onclick=()=>{$("story").hidden=true;store.storySeen=true;save();const f=storyThen;storyThen=null;if(f)f()};
+$("mStory").onclick=()=>showStory(null);
 $("mQuit").onclick=toTitle;
 $("mCheat2").onclick=()=>{G.cheated=true;if(run)run.cheated=true;goExtreme();hud();$("mGo").click()};
 $("mCheat").onclick=()=>{fullPower();$("mGo").click()};
@@ -1041,6 +1104,7 @@ fireZone.onpointerup=fireZone.onpointercancel=e=>{if(e.pointerId===fireId){fireI
 document.addEventListener("contextmenu",e=>e.preventDefault());
 const KEY={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};let held=[];
 addEventListener("keydown",e=>{
+  if(!$("story").hidden){if(e.code==="Escape"||e.code==="Enter"||e.code==="Space"){e.preventDefault();$("sGo").click()}return}
   if(!$("guide").hidden){if(e.code==="Escape")$("gBack").click();return}
   if(!$("garage").hidden){if(e.code==="Escape")$("rBack").click();return}
   if(e.code==="KeyP"||e.code==="Escape"){if(G.mode==="play")pause();else if(G.mode==="pause")$("mGo").click();return}
@@ -1075,7 +1139,7 @@ function pollPad(){
   if(!padOn&&(d>=0||fire||start))padMode(true);
   if(start&&!padWas.start){if(G.mode==="play")pause();else if(!$("menu").hidden)$("mGo").click()}
   if(G.mode==="play"){if(d!==padWas.dir)setDir(d);if(fire!==padWas.fire){input.fire=fire;if(fire)key("f")}}
-  else if(fire&&!padWas.fire&&!$("menu").hidden&&$("guide").hidden)$("mGo").click();
+  else if(fire&&!padWas.fire&&!$("story").hidden)$("sGo").click();else if(fire&&!padWas.fire&&!$("menu").hidden&&$("guide").hidden)$("mGo").click();
   padWas={dir:d,fire,start}}
 function padMode(on){if(padOn===on)return;padOn=on;document.body.classList.toggle("pad",on);layout();if(G.mode==="play")say(on?"Controller connected":"Controller disconnected")}
 addEventListener("gamepadconnected",()=>padMode(true));
@@ -1104,7 +1168,7 @@ function boot(d){
   requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({run:G.mode==="title"||G.mode==="over"?null:run}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
-window.rubble={getAc:()=>ac,makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
+window.rubble={makeHover,landing,steal,shoot,solid,hov,skin,killTank,getAc:()=>ac,makeBus,playJingle,D,missions,ringCount,startDaily,garage,today,terrain,breakBridges,shedStep,floorAt,pollPad,spawnAngel,callAngel,take,repair,tankTex,goExtreme,hero,addSpecial,newTank,SONGS,playStep,M,G,step,draw,MAPS,input,startStage,menu};
 }
 </script>
 </body>
