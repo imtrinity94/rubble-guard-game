@@ -82,7 +82,7 @@ class MainActivity : AndroidApplication(), InputManager.InputDeviceListener, Pla
         }
     }
 
-    /* ---- a new screen size: the game saves the battle and starts again in the layout for that size ---- */
+    /* ---- a new screen size: the app restarts in the layout for that size, and the map being played starts again ---- */
     private var size = 0 to 0
     private var shown = false
 
@@ -234,7 +234,7 @@ class MainActivity : AndroidApplication(), InputManager.InputDeviceListener, Pla
         postRunnable {
             if (map > 0) game.launch(Battle.MAPS, map)
             if (score > 0) game.world.score = score
-            if (go) if (game.mode == Mode.PAUSE) game.unpause() else game.resume()
+            if (go) if (game.mode == Mode.PAUSE) game.unpause() else game.carryOn()
         }
     }
 

@@ -22,7 +22,12 @@ object Soak {
                 if (n % 50 == 0) check(w, name)
                 if (n % 900 == 0 && w.hero != null) w.take(powers.random())
                 if (n % 1100 == 0) { val before = w.toJson(); w = World.read(before) ?: error("could not read the save: $name"); check(w.toJson() == before) { "save differs: $name" }; w.show = show }
-                if (n % 700 == 0) { val live = w.tanks.count { it.hero }; val (c, r) = sizes.random(); w.resize(c, r); folds++; check(w, "$name after folding"); check(w.tanks.count { it.hero } == live) { "hero lost folding: $name" }; val route = w.baseRoute(); for (d in w.doors()) check(route[d] >= 0) { "gate $d shut: $name" } }
+                if (n % 2300 == 0) {
+                    val was = w.entry; val map0 = w.stage; w.restart(sizes.random()); folds++; check(w, "$name after folding")
+                    check(w.tanks.count { it.hero } == 1 && w.stage == map0 && w.entry == was && w.score == was?.score && w.lives == was.lives) { "map did not start again properly: $name" }
+                    check(w.tanks.none { a -> w.tanks.any { b -> a !== b && kotlin.math.abs(a.x - b.x) < 50 && kotlin.math.abs(a.y - b.y) < 50 } }) { "tanks overlap: $name" }
+                    val route = w.baseRoute(); for (d in w.doors()) check(route[d] >= 0) { "gate $d shut: $name" }
+                }
                 if (over) { ends++; if (w.won) wins++; break }
             }
         }

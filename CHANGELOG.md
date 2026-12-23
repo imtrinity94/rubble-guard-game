@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.19.0 - 2026-12-23
+## 0.19.1 - 2026-12-23
 - The Android app is a new native game, rebuilt from scratch. There is no web page inside it any more.
 - New graphics: 3D-modelled tanks, walls with height, shadows, gunfire and headlights that light up the field, rain, sandstorms and night.
 - True full screen, a startup animation, steel doors between screens, vibration, and new menus.
-- When the screen changes size (folding, unfolding, turning or splitting), the game saves the battle, restarts in the right layout and carries on.
+- When the screen changes size (folding, unfolding, turning or splitting), the app restarts in the right layout and the map you were on starts again, with the score and tanks you began it with.
 - Everything from before is in: 16 maps, all modes, garage, service record, 24 trophies, controllers, and Google Play Games once it is set up.
 
 ## 0.18.0 - 2026-12-23

@@ -70,6 +70,9 @@ fun clock(ticks: Int): String { val c = (ticks + 59) / 60; return if (c > 59) "$
 
 /** The whole battle and its rules. One call to [step] is 1/60 of a second. Everything not marked Transient is saved. */
 @Serializable
+data class Entry(val score: Int, val lives: Int, val level: Int, val fast: Boolean, val mon: Boolean, val gunUps: Int, val xt: Int, val crew: Int, val saved: Int, val homeTotal: Int, val angelLost: Boolean)
+
+@Serializable
 class World {
     var cols = 13; var rows = 15
     val mid get() = cols shr 1
@@ -95,7 +98,7 @@ class World {
     var xt = 0; var xwave = 0; var xkills = 0; var bossIn = 0
     var fast = false; var mon = false; var gunUps = 0; var hover = 0; var rescued = false; var angelLost = false; var cheated = false
     var saved = 0; var homeTotal = 0; var crew = 0; var prank = 0; var startLives = 3; var sigT = 0; var sig = false; var ids = 1
-    var far = mapOf<String, String>()
+    var entry: Entry? = null
     @Transient var note = ""; @Transient var sub = ""; @Transient var noteT = 0; @Transient var noteMax = 1; @Transient var noteId = 0
     @Transient var show: Show = object : Show {}
     @Transient var dir = -1
@@ -227,13 +230,14 @@ class World {
     fun startDaily(size: Pair<Int, Int>) {
         val seed = today(); val rand = SeededRandom(seed.toLong()); daily = seed; horde = false; god = false; angelMode = false
         val map = 1 + (rand.next() * MAPS.size).toInt(); dailyNight = rand.next() < .35; dailyWeather = listOf("", "rain", "sand")[(rand.next() * 3).toInt()]; val lv = (rand.next() * 3).toInt()
-        fresh(map, size); level = lv
+        fresh(map, size); level = lv; entry = entry?.copy(level = lv)
     }
     fun startStage(n: Int, size: Pair<Int, Int>) {
         if (wreck != null) angelLost = true
+        entry = Entry(score, lives, level, fast, mon, gunUps, xt, crew, saved, homeTotal, angelLost)
         wreck = null; rescued = false; stage = n; tanks.clear(); shells.clear(); drop = null; queue = makeQueue(n); made = 0; tries = 0; spawnIn = 40; jam = 0; fort = 0
         titan = if (xt > 0) xt else if (god) TITAN_TIME else 0; bossDue = 0; frozen = 0; mines.clear(); strikes.clear(); fortress = null; fortDue = false; carry = 0; mapDeaths = 0; mapSaved = 0
-        plane = null; strikeDue = 0; dark = false; colossus = false; dam = null; far = mapOf(); sigT = 0; specIn = 240; artyAt = 0; waveBoss = 0; back = 0; relay = true; endIn = 0; t = 0; noteT = 0
+        plane = null; strikeDue = 0; dark = false; colossus = false; dam = null; sigT = 0; specIn = 240; artyAt = 0; waveBoss = 0; back = 0; relay = true; endIn = 0; t = 0; noteT = 0
         if (horde) level = 3
         setSize(size.first, size.second)
         night = !demo && (if (daily != 0) dailyNight else !horde && n % 4 == 0)
@@ -582,7 +586,7 @@ class World {
             0 -> if (made >= kotlin.math.ceil(startCount * .45f).toInt()) { m.phase = 1; m.t = 300; sayTwo("The dam is cracking", "Get ready to move!", 200); sound("alarm"); show.shake(6f); dropNear("hover") }
             1 -> if (--m.t == 0) { m.phase = 2; m.row = 3; sayTwo("The dam has broken", "Find high ground!", 200); sound("big"); show.shake(14f) }
             2 -> if (++m.t % 20 == 0) { floodRow(m, m.row++); if (m.row > rows - 6) { m.phase = 3; m.t = 1500 } }
-            3 -> if (--m.t == 0) { m.phase = 4; for (n in m.cells) if (n in grid.indices && grid[n].toInt() == WATER) grid[n] = 0; far = mapOf(); show.changed(); say("The water drains away") }
+            3 -> if (--m.t == 0) { m.phase = 4; for (n in m.cells) if (n in grid.indices && grid[n].toInt() == WATER) grid[n] = 0; show.changed(); say("The water drains away") }
         }
     }
     private fun floodRow(m: Dam, r: Int) {
@@ -684,49 +688,10 @@ class World {
         }
     }
 
-    /* ---- a new screen shape ---- */
-    /**
-     * Changes the size of a battle in progress. The base stays at the bottom centre; ground is added or cut at the top and sides.
-     * [far] remembers every tile by its place relative to the base, so walls you broke are still broken after folding and unfolding.
-     */
-    fun resize(c: Int, r: Int) {
-        if (c == cols && r == rows) return
-        val dc = (c shr 1) - mid; val dr = r - rows; val dx = dc * T.toFloat(); val dy = dr * T.toFloat(); val mem = HashMap(far); val oldSheds = sheds.toList(); val keep0 = ring0; val count = startCount; val oldGw = gw
-        for (y in 0 until rows) for (x in 0 until cols) mem["${x - mid},${rows - 1 - y}"] = buildString {
-            for (k in 0..15) append(grid[(y * 4 + (k shr 2)) * gw + x * 4 + (k and 3)]); for (k in 0..15) append(wear[(y * 4 + (k shr 2)) * gw + x * 4 + (k and 3)])
-            append(floor[y * cols + x]).append(bridgeDir[y * cols + x]).append(if (tree(x, y)) 1 else 0)
-        }
-        val held = tanks; tanks = mutableListOf(); setSize(c, r); sheds = mutableListOf(); loadMap(stage); val wood = trees.filter { mem["${it % 100 - mid},${rows - 1 - it / 100}"] == null }.toMutableList()
-        for (y in 0 until rows) for (x in 0 until cols) {
-            val f = mem["${x - mid},${rows - 1 - y}"] ?: continue
-            for (k in 0..15) { val n = (y * 4 + (k shr 2)) * gw + x * 4 + (k and 3); grid[n] = (f[k] - '0').toByte(); wear[n] = (f[16 + k] - '0').toByte() }
-            floor[y * cols + x] = (f[32] - '0').toByte(); bridgeDir[y * cols + x] = (f[33] - '0').toByte(); if (f[34] == '1') wood += y * 100 + x
-        }
-        trees = wood
-        // enemies arrive along the new top edge: keep the gates open and joined to the base
-        for (d in doors()) {
-            fill(d * T, 0, T, T, 0); var y = 1
-            while (y < rows - 3 && baseRoute()[d] < 0) { for (j in 0..3) for (i in 0..3) if (at(d * 4 + i, y * 4 + j).let { it == STEEL || it == WATER }) set(d * 4 + i, y * 4 + j, 0); y++ }
-        }
-        far = mem; ring0 = keep0; startCount = count
-        fun out(x: Float, y: Float) = x < 32 || y < 32 || x > w - 32 || y > h - 32
-        for (t in held) { t.x += dx; t.y += dy; t.route = null; t.stuck = 0 }
-        for (t in held.sortedByDescending { it.hero }) {
-            fun clear(x: Float, y: Float) = tanks.none { abs(it.x - x) < SZ && abs(it.y - y) < SZ }
-            if (out(t.x, t.y) || solid(t.x, t.y, hovers(t)) || !clear(t.x, t.y)) { val p = nearest(t.x, t.y) { x, y -> !solid(x, y) && clear(x, y) } ?: continue; t.x = p.first; t.y = p.second }
-            tanks += t
-        }
-        sheds = oldSheds.toMutableList()
-        for (s in sheds) { s.x += dx; s.y += dy; if (out(s.x, s.y) || !tileFree(s.c, s.r)) nearest(s.x, s.y) { x, y -> x.toInt() % T == 32 && y.toInt() % T == 32 && y > T && y < h - 2 * T && tileFree((x / T).toInt(), (y / T).toInt()) && sheds.none { it !== s && it.x == x && it.y == y } }?.let { s.x = it.first; s.y = it.second } }
-        drop?.let { it.x += dx; it.y += dy; if (out(it.x, it.y)) nearest(it.x, it.y) { x, y -> !solid(x, y) }?.let { p -> it.x = p.first; it.y = p.second } }
-        wreck?.let { it.x += dx; it.y += dy; if (out(it.x, it.y)) nearest(it.x, it.y) { x, y -> !solid(x, y) }?.let { p -> it.x = p.first; it.y = p.second } }
-        for (s in shells) { s.x += dx; s.y += dy }; shells.removeAll { out(it.x, it.y) }
-        for (m in mines) { m.x += dx; m.y += dy }; mines.removeAll { out(it.x, it.y) }
-        for (q in strikes) { q.sx += dx; q.sy += dy; q.x = (q.x + dx).coerceIn(32f, w - 32f); q.y = (q.y + dy).coerceIn(32f, h - 32f) }
-        fortress?.let { it.x = (it.x + dx).coerceIn(74f, w - 74f); it.y = (it.y + dy).coerceIn(-70f, h * .3f) }
-        plane?.let { it.y = (it.y + dy).coerceIn(h * .1f, h * .8f) }
-        dam?.let { m -> m.cells = m.cells.map { (it % oldGw + dc * 4) to (it / oldGw + dr * 4) }.filter { (i, j) -> i in 0 until gw && j in 0 until gh }.map { (i, j) -> j * gw + i }; if (m.row > 0) m.row = max(1, m.row + dr) }
-        show.changed()
+    /** Starts the current map again from its beginning, on a field of a new size. Score, spare tanks and gun go back to what they were when the map began. */
+    fun restart(size: Pair<Int, Int>) {
+        entry?.let { score = it.score; lives = it.lives; level = it.level; fast = it.fast; mon = it.mon; gunUps = it.gunUps; xt = it.xt; crew = it.crew; saved = it.saved; homeTotal = it.homeTotal; angelLost = it.angelLost }
+        wreck = null; hover = 0; startStage(stage, size)
     }
 
     fun toJson() = JSON.encodeToString(serializer(), this)

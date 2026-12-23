@@ -81,7 +81,7 @@ class Screens(private val g: RubbleGuard) {
             val b = g.battle
             val menu = Table().apply {
                 defaults().growX().padTop(9f)
-                if (b != null) add(ui.button("CONTINUE", "main", 25, "sym_play") { g.resume() }.apply { row(); add(ui.text(where(b), 14, Color.valueOf("ffe0cf"))).colspan(2) }).height(80f).row()
+                if (b != null) add(ui.button("CONTINUE", "main", 25, "sym_play") { g.carryOn() }.apply { row(); add(ui.text(where(b), 14, Color.valueOf("ffe0cf"))).colspan(2) }).height(80f).row()
                 add(ui.button(if (b != null) "NEW BATTLE" else "PLAY", if (b != null) "btn" else "main", if (b != null) 21 else 28, "sym_tank") { if (!s.storySeen) story { battles() } else battles() }).height(if (b != null) 56f else 74f).row()
                 add(Table().apply { defaults().growX().uniformX().height(52f); add(ui.button("Garage", icon = "sym_medal") { garage() }).padRight(9f); add(ui.button("Record", icon = "sym_star") { record() }) }).row()
                 add(Table().apply { defaults().growX().uniformX().height(52f); add(ui.button("Guide", icon = "sym_info") { guide() }).padRight(9f); add(ui.button("Settings") { settings() }) })

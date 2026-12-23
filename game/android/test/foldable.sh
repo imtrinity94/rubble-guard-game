@@ -29,21 +29,21 @@ expect "title screen" "^TITLE"; sleep 2; shot 2-title
 SIZE=$(state | grep -oE 'screen=[0-9x]+' | cut -d= -f2); DISPLAY_SIZE=$(python3 -c "import struct;d=open('shots/2-title.png','rb').read(24);print('%dx%d'%struct.unpack('>II',d[16:24]))")
 echo "game $SIZE, display $DISPLAY_SIZE"; [ "$SIZE" = "$DISPLAY_SIZE" ] || fail "not full screen"
 
-tell --ei map 1
+tell --ei map 3
 expect "battle started" "^PLAY"; tell --ei score 4321 --ez go true; expect "score set" "^PLAY.*score=4[3-9]"; sleep 4; shot 3-battle
 A=$(state | grep -oE '[0-9]+x[0-9]+' | head -1)
 
 adb emu fold; sleep 5; awake
-expect "restarted folded, same battle" "^(PLAY|PAUSE).*score=4[3-9]"
 for _ in $(seq 10); do [ "$(restarts)" -ge 1 ] && break; sleep 2; done; [ "$(restarts)" -ge 1 ] || fail "folding did not restart the game"
-goon; expect "playing on the cover screen" "^PLAY.*score=4[3-9]"; shot 4-folded
+goon; expect "map 3 starts again on the cover screen" "^PLAY.*score=[0-9]{1,3} .*map=3"; shot 4-folded
 B=$(state | grep -oE '[0-9]+x[0-9]+' | head -1); echo "unfolded: $A; folded: $B"; [ "$A" != "$B" ] || fail "the field did not change when folding"
 
 adb emu unfold; sleep 5; awake
 for _ in $(seq 10); do [ "$(restarts)" -ge 2 ] && break; sleep 2; done; [ "$(restarts)" -ge 2 ] || fail "unfolding did not restart the game"
-goon; expect "playing unfolded" "^PLAY $A .*score=4[3-9]"; shot 5-unfolded
+goon; expect "map 3 starts again unfolded" "^PLAY $A .*map=3"; shot 5-unfolded
 sleep 5; [ "$(restarts)" -eq 2 ] || fail "restarted $(restarts) times for two changes"
 
+tell --ei score 4321 --ez go true; expect "score set again" "^PLAY.*score=4[3-9].*doors=false"
 adb shell input keyevent KEYCODE_BACK; expect "back pauses" "^PAUSE"; shot 6-paused
 adb shell am force-stop $APP; adb logcat -c; adb shell am start -W -n $APP/.MainActivity
 expect "reopened" "^TITLE"; sleep 2; shot 7-reopened

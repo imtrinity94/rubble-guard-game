@@ -77,7 +77,7 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         val d = Calendar.getInstance(); val m = d.get(Calendar.MONTH); val day = d.get(Calendar.DAY_OF_MONTH); view.holiday = m == 11 && day >= 24 || m == 0 && day <= 1
         if (platform.refit) {
             val b = battle
-            if (refitPlaying() && b != null) { resume(quiet = true); screens.openDoors("Screen changed", "Your battle continues"); return }
+            if (refitPlaying() && b != null) { val again = b.cols to b.rows != wantSize() && !b.won; carryOn(quiet = true); screens.openDoors("Screen changed", if (again) (if (b.horde) "This wave starts again" else "The map starts again") else "Your battle continues"); return }
             toTitle(); screens.openDoors("Rubble Guard", ""); return
         }
         mode = Mode.INTRO; val c = 13; val r = (13 * sh / sw).roundToInt().coerceIn(11, 26); val wideCols = if (sw > sh) (2 * ((sw / (sh / 11) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) else c
@@ -87,7 +87,7 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     /** Called just before the app restarts for a new screen size. */
     fun prepareRefit() { val on = mode == Mode.PLAY || mode == Mode.PAUSE; keepBattle(); save(); Gdx.app.getPreferences("refit").apply { putBoolean("playing", on); flush() } }
     /** One line on what the game is doing, for the tests. */
-    fun state() = "$mode ${world.cols}x${world.rows} score=${world.score} map=${world.stage} pad=$padOn doors=${ready && screens.busy} screen=${Gdx.graphics.width}x${Gdx.graphics.height}"
+    fun state() = "$mode ${world.cols}x${world.rows} score=${world.score} t=${world.t} map=${world.stage} pad=$padOn doors=${ready && screens.busy} screen=${Gdx.graphics.width}x${Gdx.graphics.height}"
     fun look() { view.paint = PAINTS[store.paint].sprite; view.sepia = store.newsreel; view.repaint() }
     fun save() = platform.saveProgress(store.toJson())
 
@@ -104,9 +104,10 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     fun dropBattle() { battle = null; platform.saveBattle(null) }
     fun nextMap() { val w = world; val n = w.stage + 1; val s = STORY[(n - 1) % STORY.size]; start("Map $n: ${s.first}", s.second) { w.startStage(n, wantSize()); begin(w) } }
     fun again() { val w = world; if (w.daily != 0) launch(Battle.DAILY, 1) else launch(if (w.god) Battle.GOD else if (w.horde) Battle.HORDE else if (w.angelMode) Battle.ANGEL else Battle.MAPS, w.stage) }
-    fun resume(quiet: Boolean = false) {
+    /** Goes on with the saved battle. If the screen has another shape now, its map starts again in the new layout. */
+    fun carryOn(quiet: Boolean = false) {
         val w = battle ?: return; val go = {
-            mode = Mode.PLAY; w.show = this; if (w.endIn > 0 && w.won) w.startStage(w.stage + 1, wantSize()) else { val (c, r) = wantSize(); w.resize(c, r) }
+            mode = Mode.PLAY; w.show = this; if (w.endIn > 0 && w.won) w.startStage(w.stage + 1, wantSize()) else if (wantSize() != w.cols to w.rows) w.restart(wantSize())
             begin(w); platform.awake(true); screens.battle(); screens.countdown()
         }
         if (quiet) go() else screens.doors(if (w.horde || w.daily != 0) w.modeName else "Map ${w.stage}", "Back to the fight", go)
