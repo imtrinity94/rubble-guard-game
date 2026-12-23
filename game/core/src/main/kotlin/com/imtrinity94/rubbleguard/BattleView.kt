@@ -234,7 +234,7 @@ class BattleView(private val art: Art) {
     }
     private fun lights() {
         val g = world; val f = light!!; val sand = g.weather == "sand"
-        f.begin(); if (dawn >= 0) clear(.03f + .5f * dawn, .04f + .47f * dawn, .07f + .42f * dawn, 1f) else if (g.night) clear(.085f, .105f, .17f, 1f) else if (g.weather == "rain") clear(.37f, .42f, .49f, 1f) else if (sand) clear(.52f, .47f, .40f, 1f) else clear(.55f, .53f, .50f, 1f)
+        f.begin(); if (dawn >= 0) clear(.03f + .5f * dawn, .04f + .47f * dawn, .07f + .42f * dawn, 1f) else if (g.night) clear(.13f, .155f, .235f, 1f) else if (g.weather == "rain") clear(.37f, .42f, .49f, 1f) else if (sand) clear(.52f, .47f, .40f, 1f) else clear(.55f, .53f, .50f, 1f)
         batch.projectionMatrix = cam.combined; batch.begin(); adding(); val n = if (g.night || dawn in 0f..(.4f)) 1f else .25f
         fun lamp(x: Float, y: Float, r: Float, c: Color, a: Float) { ink(c, a); put("glow", x, y, r * 2) }
         for (t in g.tanks) if (t.arrive == 0) {
