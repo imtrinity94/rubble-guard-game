@@ -6,8 +6,8 @@ APP=com.imtrinity94.rubbleguard
 mkdir -p shots
 adb install -r dist/*-debug.apk
 adb logcat -c
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
-fail() { echo "FAILED: $1"; shot failed; adb logcat -d > shots/logcat.txt; grep -E ' [EWIF] (RubbleGuard|chromium|cr_|AndroidRuntime|WebView)' shots/logcat.txt | tail -40; exit 1; }
+shot() { timeout 30 adb exec-out screencap -p > "shots/$1.png"; }
+fail() { echo "FAILED: $1"; timeout 10 adb devices; timeout 20 adb shell "uptime; dumpsys meminfo $APP | head -40"; shot failed; timeout 30 adb logcat -d > shots/logcat.txt; grep -E ' [EWIF] (RubbleGuard|lowmemorykiller|DEBUG|libc|chromium|cr_|AndroidRuntime|WebView)' shots/logcat.txt | tail -40; exit 1; }
 ask() { python3 android/test/ask.py "$1"; }
 expect() { local got; got=$(ask "$2"); echo "$1: $got"; [ "$got" = "$3" ] || fail "$1: wanted $3, got $got"; }
 # opens the app and waits until the game answers
@@ -53,7 +53,7 @@ adb shell input gamepad keyevent KEYCODE_BUTTON_START; sleep 1; shot 9-controlle
 expect "controller hides the touch buttons" "document.body.classList.contains('pad')" true
 
 adb shell run-as $APP cat shared_prefs/progress.xml | head -c 300; echo
-adb logcat -d > shots/logcat.txt
+timeout 30 adb logcat -d > shots/logcat.txt
 grep -q "FATAL EXCEPTION" shots/logcat.txt && fail "the app crashed"
 grep -E " E RubbleGuard" shots/logcat.txt && fail "the game reported an error"
 # the release APK opens too
