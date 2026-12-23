@@ -53,7 +53,7 @@ android {
         }
     }
 
-    sourceSets["main"].assets.srcDir(gameFiles)
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("game").get().asFile)
 
     buildFeatures { buildConfig = true }
     compileOptions {
@@ -61,6 +61,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+tasks.named("preBuild") { dependsOn(gameFiles) }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
