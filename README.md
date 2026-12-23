@@ -4,6 +4,15 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 
 ![Rubble Guard](docs/social-preview.png)
 
+**[Download the Android app](https://github.com/imtrinity94/rubble-guard-game/releases)** or [play in your browser](https://rubble-guard.vercel.app). Free, no ads, no purchases.
+
+<p>
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="23%" alt="A daytime battle on map 1">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="23%" alt="God mode with an angel tank">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="23%" alt="A night map">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="23%" alt="The garage">
+</p>
+
 ## Play modes
 
 - **Maps:** 16 maps in two acts with a story, "The Last Relay" and "The Counterattack", including dramatic set pieces. See SECRETS.md for spoilers.
@@ -34,6 +43,6 @@ Google Play Games achievements and leaderboards: see [docs/play-games/SETUP.md](
 
 ## Run it
 
-The game is one file, plus its fonts, with no build step. Open `index.html` in a browser.
+The website game is one file, plus its fonts, with no build step. Open `index.html` in a browser.
 
-All art, maps and music are original. See [CHANGELOG.md](CHANGELOG.md) for versions.
+All art, maps and music are original. The Saira fonts are used under the Open Font License (see `fonts/`), and the Android game is built with libGDX (Apache 2.0). See [CHANGELOG.md](CHANGELOG.md) for versions.

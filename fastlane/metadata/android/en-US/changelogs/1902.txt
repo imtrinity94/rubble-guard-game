@@ -1,0 +1,5 @@
+First public version of the native Android game.
+* New graphics, lighting, weather, menus and startup animation
+* Full screen, for phones, foldables and tablets
+* Folding or unfolding restarts the map in the right layout
+* 16 maps, five ways to play, 24 trophies, controller support

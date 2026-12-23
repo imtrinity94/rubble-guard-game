@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.19.1 - 2026-12-23
+## 0.19.2 - 2026-12-23
+- New app icon, made from the game's own tank.
 - The Android app is a new native game, rebuilt from scratch. There is no web page inside it any more.
 - New graphics: 3D-modelled tanks, walls with height, shadows, gunfire and headlights that light up the field, rain, sandstorms and night.
 - True full screen, a startup animation, steel doors between screens, vibration, and new menus.

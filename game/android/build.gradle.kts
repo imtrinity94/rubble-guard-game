@@ -11,12 +11,11 @@ android {
         applicationId = "com.imtrinity94.rubbleguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1901
-        versionName = "0.19.1"
+        versionCode = 1902
+        versionName = "0.19.2"
     }
 
-    // One fixed key for every build, so a new APK installs over the previous one.
-    // It is public and only for installing the APK directly from GitHub. Google Play uses the private upload key.
+    // The sideload key is in this repo, so anyone can sign with it. It is only for test builds.
     signingConfigs {
         create("sideload") {
             storeFile = rootProject.file("signing/sideload.keystore")
@@ -24,14 +23,14 @@ android {
             keyAlias = "rubbleguard"
             keyPassword = "rubbleguard"
         }
-        // Google Play upload key, from GitHub secrets, never from the repo. Used only with -Pplay=true.
-        val uploadStore = System.getenv("UPLOAD_KEYSTORE_PATH")
-        if (uploadStore != null && file(uploadStore).exists()) {
-            create("upload") {
-                storeFile = file(uploadStore)
+        // The private key for public releases and Google Play, from GitHub secrets, never from the repo.
+        val privateStore = System.getenv("UPLOAD_KEYSTORE_PATH")
+        if (privateStore != null && file(privateStore).exists()) {
+            create("private") {
+                storeFile = file(privateStore)
                 storePassword = System.getenv("UPLOAD_STORE_PASSWORD")
-                keyAlias = System.getenv("UPLOAD_KEY_ALIAS")
-                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD")
+                keyAlias = System.getenv("UPLOAD_KEY_ALIAS").orEmpty().ifEmpty { "rubbleguard" }
+                keyPassword = System.getenv("UPLOAD_KEY_PASSWORD").orEmpty().ifEmpty { storePassword }
             }
         }
     }
@@ -40,8 +39,7 @@ android {
         debug { signingConfig = signingConfigs.getByName("sideload") }
         release {
             isMinifyEnabled = false
-            val forPlay = project.hasProperty("play") && signingConfigs.findByName("upload") != null
-            signingConfig = signingConfigs.getByName(if (forPlay) "upload" else "sideload")
+            signingConfig = signingConfigs.findByName("private") ?: signingConfigs.getByName("sideload")
         }
     }
 
