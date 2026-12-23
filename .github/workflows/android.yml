@@ -74,7 +74,7 @@ jobs:
         if: env.HAS_UPLOAD_KEY == 'true' && github.ref == 'refs/heads/main'
         with:
           name: RubbleGuard-play-bundle
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: game/android/build/outputs/bundle/release/android-release.aab
           retention-days: 30
 
   try-on-foldable:

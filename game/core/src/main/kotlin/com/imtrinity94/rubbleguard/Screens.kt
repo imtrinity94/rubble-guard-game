@@ -59,6 +59,15 @@ class Screens(private val g: RubbleGuard) {
         shade.add(c).width(min(sw - 40, 430f)); g.stage.addActor(shade); ui.enter(c)
     }
 
+    /** A panel with what happened and what to do next: one above the other, or side by side when the screen is low. */
+    private fun Table.split(width: Float, info: Table.() -> Unit, choices: Table.() -> Unit) {
+        val low = wide && sh < 620; val p = ui.panel(); val a = Table().apply(info); val b = Table().apply(choices)
+        if (low) { p.add(a).growX().uniformX(); p.add(b).growX().uniformX().padLeft(24f) } else { p.add(a).growX().row(); p.add(b).growX().padTop(8f) }
+        val full = if (low) min(sw - 2 * g.side - 36, width * 1.9f) else min(sw - 36, width); add(p).width(full); ui.enter(p)
+        // a very small window: shrink the panel until it fits
+        p.width = full; p.validate(); val k = (sh - 16) / p.prefHeight; if (k < 1) { p.isTransform = true; p.pack(); p.setOrigin(p.width / 2, p.height / 2); p.setScale(k) }
+    }
+
     /* ---- the title ---- */
     private fun tankPic(name: String) = when { name.startsWith("hero") -> "t_hero_${PAINTS[s.paint].sprite}${name.drop(4).ifEmpty { "1" }}_1"; name.startsWith("drop_") || name.startsWith("shed") || name in setOf("goat", "relay", "fortress") -> name; name == "miner" || name == "bomb" -> "t_${name}_1"; name == "arty" -> "arty_gun"; else -> "t_${name}_1" }
     /** A tank with its tracks, facing right. */
@@ -78,7 +87,7 @@ class Screens(private val g: RubbleGuard) {
                 add(Table().apply { defaults().growX().uniformX().height(52f); add(ui.button("Guide", icon = "sym_info") { guide() }).padRight(9f); add(ui.button("Settings") { settings() }) })
             }
             if (wide) { add(logo).expand().bottom().left().padBottom(10f); add(menu).width(min(360f, sw * .42f)).expandY().bottom() }
-            else { add(logo).expand().top().left().padTop(sh * .05f).row(); add(menu).width(min(sw - 2 * g.side - 40, 460f)).bottom() }
+            else { add(logo).expand().top().let { if (sw > 520) it.center().top() else it.left() }.padTop(sh * .05f).row(); add(menu).width(min(sw - 2 * g.side - 40, 460f)).bottom() }
             ui.enter(logo, from = 24f); ui.enter(*menu.children.toArray(Actor::class.java), wait = .08f)
         }
     }
@@ -214,15 +223,15 @@ class Screens(private val g: RubbleGuard) {
         redo = ::pause; val w = g.world
         base {
             touchable = Touchable.enabled; background = art.pic("white").tint(Color(.05f, .045f, .04f, .72f))
-            val p = ui.panel().apply {
+            split(400f, {
                 add(ui.title("PAUSED", 38)).left().row(); add(ui.text(if (w.daily != 0 || w.horde) w.modeName else "Map ${w.stage}: ${STORY[(w.stage - 1) % STORY.size].first}", 17, SOFT)).left().row()
                 if (w.special > 0) for (m in w.missions(true)) add(Table().apply { add(ui.image(if (m.done) "sym_check" else "sym_star", if (m.done) GOLD else Color(.5f, .46f, .42f, .6f))).size(18f); add(ui.text(m.text, 16, if (m.done) INK else SOFT)).padLeft(8f).growX() }).growX().padTop(5f).row()
-                defaults().growX().padTop(9f); add(ui.button("RESUME", "main", 25, "sym_play") { g.unpause() }).height(66f).padTop(16f).row()
+            }, {
+                defaults().growX().padTop(9f); add(ui.button("RESUME", "main", 25, "sym_play") { g.unpause() }).height(66f).row()
                 add(Table().apply { defaults().growX().uniformX().height(50f); add(ui.button("Guide") { guide() }).padRight(9f); add(ui.button("Settings") { settings() }) }).row()
                 add(Table().apply { defaults().growX().uniformX().height(50f); add(ui.button("Full power", size = 16) { g.cheat(false) }).padRight(9f); add(ui.button("Extreme", size = 16) { g.cheat(true) }) }).row()
                 add(ui.text("Those two are cheats: the score won't count.", 13, DIM, wrap = true, align = Align.center)).padTop(3f).row(); add(ui.button("Save and leave") { g.toTitle() }).height(50f)
-            }
-            add(p).width(min(sw - 36, 400f)); ui.enter(p)
+            })
         }
     }
 
@@ -231,7 +240,7 @@ class Screens(private val g: RubbleGuard) {
         redo = { result(false) }; val w = g.world; val won = w.won; val end = w.special == 16 && won; val half = w.special == 8 && won
         base {
             touchable = Touchable.enabled; background = art.pic("white").tint(Color(.05f, .045f, .04f, .7f))
-            val p = ui.panel().apply {
+            split(420f, {
                 add(ui.title(if (end) "VICTORY" else if (half) "THE VALLEY HOLDS" else if (won) (if (w.daily != 0) "DAILY CLEARED" else "MAP CLEARED") else if (w.relay) "OUT OF TANKS" else "RELAY LOST", 35, if (won) GOLD else WARN).apply { wrap = true }).growX().row()
                 if (won && g.missions != null) {
                     val ms = g.missions!!; add(Table().apply { for ((i, m) in ms.withIndex()) { val st = Image(art.pic("sym_star"), Scaling.fit); st.setColor(if (m.done) GOLD else Color(.4f, .37f, .34f, .5f)); add(st).size(if (i == 1) 78f else 62f).pad(4f); if (m.done) { val to = st.color.cpy(); st.color.a = 0f; st.setOrigin(Align.center); st.addAction(Actions.sequence(Actions.delay(.45f + i * .32f), Actions.run { st.setOrigin(st.width / 2, st.height / 2); st.setScale(2.6f); g.play("clang") }, Actions.parallel(Actions.color(to, .1f), Actions.scaleTo(1f, 1f, .2f, Interpolation.pow3In)))) } } }).padTop(8f).row()
@@ -244,9 +253,9 @@ class Screens(private val g: RubbleGuard) {
                 val best = if (w.daily != 0) s.daily?.best ?: 0 else if (w.god) s.godBest else if (w.horde) s.hordeBest else if (w.angelMode) s.angelBest else s.best
                 add(ui.text(if (w.cheated) "Cheats were used, so it doesn't count." else if (w.score >= best && w.score > 0) "New best score" else "Best ${"%,d".format(best)}", 16, if (w.score >= best && !w.cheated) GOLD else SOFT, align = Align.center)).growX().row()
                 val m = g.freshStars + g.dailyMedals + if (g.wolf) 1 else 0; if (m > 0) add(Table().apply { add(ui.image("sym_medal")).size(30f); add(ui.text("+$m medal${if (m > 1) "s" else ""}" + if (g.wolf) "  ·  Lone wolf" else "", 18, GOLD, "bold")).padLeft(6f) }).padTop(6f).row()
-                defaults().growX().padTop(9f); add(if (won && w.daily == 0) ui.button("NEXT MAP", "main", 25, "sym_play") { g.nextMap() } else ui.button("TRY AGAIN", "main", 25, "sym_play") { g.again() }).height(66f).padTop(16f).row(); add(ui.button("Main menu") { g.toTitle() }).height(50f)
-            }
-            add(p).width(min(sw - 36, 420f)); ui.enter(p)
+            }, {
+                defaults().growX().padTop(9f); add(if (won && w.daily == 0) ui.button("NEXT MAP", "main", 25, "sym_play") { g.nextMap() } else ui.button("TRY AGAIN", "main", 25, "sym_play") { g.again() }).height(66f).row(); add(ui.button("Main menu") { g.toTitle() }).height(50f)
+            })
         }
         if (first) g.stage.addAction(Actions.sequence(Actions.delay(1.8f), Actions.run { card("New orders from command", "You held the line, Sergeant. Last stand, God mode, Angel mode and the Daily challenge are now open. Spend your medals in the Garage.", "Report for duty") }))
     }
