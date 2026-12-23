@@ -113,7 +113,7 @@ class Screens(private val g: RubbleGuard) {
             }).padBottom(9f).row()
         }
     }
-    private fun best(b: Battle): String? { val n = when (b) { Battle.MAPS -> s.best; Battle.HORDE -> s.hordeBest; Battle.GOD -> s.godBest; Battle.ANGEL -> s.angelBest; else -> s.daily?.takeIf { it.date == today() }?.best ?: 0 }; return if (n > 0) (if (b == Battle.DAILY) "Today's best " else "Best ") + "%,d".format(n) else null }
+    private fun best(b: Battle): String? { val n = when (b) { Battle.MAPS -> s.best; Battle.HORDE -> s.hordeBest; Battle.GOD -> s.godBest; Battle.EXTREME -> s.extremeBest; Battle.ANGEL -> s.angelBest; else -> s.daily?.takeIf { it.date == today() }?.best ?: 0 }; return if (n > 0) (if (b == Battle.DAILY) "Today's best " else "Best ") + "%,d".format(n) else null }
     private fun launch() { val b = g.battle; val go = { closePages(); g.launch(picked, pickedMap.coerceAtLeast(1)) }; if (b != null) card("Leave the saved battle?", "${where(b)}. Starting a new battle ends that one.", "Start new battle", "Keep it", go) else go() }
     private fun maps(): Unit = page(picked.title, foot = Table().apply { add(ui.button(if (picked == Battle.MAPS || picked == Battle.ANGEL) "Start map $pickedMap" else "Start", "main", 24) { launch() }).growX().height(64f) }) {
         if (picked == Battle.MAPS || picked == Battle.ANGEL) {
@@ -202,7 +202,7 @@ class Screens(private val g: RubbleGuard) {
         fun put(icon: String, t: String, c: Color = INK) { batch.color = c; batch.pic(art[icon], x + 9, y, 19f); f.color = c; f.draw(batch, t, x + 23, y + 7); glyphs.setText(f, t); x += 23 + glyphs.width + 13 }
         small.color = DIM; small.draw(batch, if (w.horde) "WAVE" else "MAP", x, y + 17); f.color = INK; f.draw(batch, "${w.stage}", x, y + 3); x += 40
         put("sym_tank", "${w.lives}", if (w.lives <= 1 && w.t % 60 < 30) WARN else INK); put("sym_skull", "${w.left}")
-        if (w.xt > 0) put("sym_clock", if (w.fortress != null) "Hold" else clock(w.xt), if (w.xt < 600) WARN else GOLD) else { batch.color = INK; batch.pic(art["sym_gun"], x + 9, y, 19f); for (i in 0..3) { val on = w.monster || i <= w.level; batch.setColor(if (on) GOLD.r else .35f, if (on) GOLD.g else .32f, if (on) GOLD.b else .29f, 1f); batch.draw(white, x + 24 + i * 7, y - 7, 5f, 14f) }; x += 58 }
+        if (w.xt > 0 && !w.extreme) put("sym_clock", if (w.fortress != null) "Hold" else clock(w.xt), if (w.xt < 600) WARN else GOLD) else { batch.color = INK; batch.pic(art["sym_gun"], x + 9, y, 19f); for (i in 0..3) { val on = w.monster || i <= w.level; batch.setColor(if (on) GOLD.r else .35f, if (on) GOLD.g else .32f, if (on) GOLD.b else .29f, 1f); batch.draw(white, x + 24 + i * 7, y - 7, 5f, 14f) }; x += 58 }
         score += (w.score - score) * .18f; if (abs(w.score - score) < 1) score = w.score.toFloat(); f.color = if (w.score > score) GOLD else INK; f.draw(batch, "%,d".format(ceil(score).toInt()), 0f, y + 7, sw - g.side - 64, Align.right, false)
         if (w.jam > 0 || w.frozen > 0 || w.fort > 0) { val (n, m, c) = if (w.frozen > 0) Triple(w.frozen, 240, WARN) else if (w.jam > 0) Triple(w.jam, 480, Color.SKY) else Triple(w.fort, 1000, Color.LIGHT_GRAY); batch.color = c; batch.draw(white, 0f, sh - g.top - RubbleGuard.HUD, sw * n / m, 3f) }
         note(w); batch.color = Color.WHITE; batch.end()
@@ -250,7 +250,7 @@ class Screens(private val g: RubbleGuard) {
                 if (half) add(ui.text("Reinforcements have reached the relay. Prisoners brought home: ${w.homeTotal}. Now we take the fight to them.", 16, SOFT, wrap = true)).growX().padTop(8f).row()
                 val n = ui.text("0", 44, INK, "bold", align = Align.center); n.addAction(object : com.badlogic.gdx.scenes.scene2d.Action() { var t = 0f; override fun act(d: Float): Boolean { t += d; n.setText("%,d".format((w.score * Interpolation.pow2Out.apply(min(1f, t / .9f))).toInt())); return t > .9f } })
                 add(ui.text("SCORE", 14, DIM, "bold", align = Align.center)).growX().padTop(12f).row(); add(n).growX().padTop(-6f).row()
-                val best = if (w.daily != 0) s.daily?.best ?: 0 else if (w.god) s.godBest else if (w.horde) s.hordeBest else if (w.angelMode) s.angelBest else s.best
+                val best = if (w.daily != 0) s.daily?.best ?: 0 else if (w.extreme) s.extremeBest else if (w.god) s.godBest else if (w.horde) s.hordeBest else if (w.angelMode) s.angelBest else s.best
                 add(ui.text(if (w.cheated) "Cheats were used, so it doesn't count." else if (w.score >= best && w.score > 0) "New best score" else "Best ${"%,d".format(best)}", 16, if (w.score >= best && !w.cheated) GOLD else SOFT, align = Align.center)).growX().row()
                 val m = g.freshStars + g.dailyMedals + if (g.wolf) 1 else 0; if (m > 0) add(Table().apply { add(ui.image("sym_medal")).size(30f); add(ui.text("+$m medal${if (m > 1) "s" else ""}" + if (g.wolf) "  ·  Lone wolf" else "", 18, GOLD, "bold")).padLeft(6f) }).padTop(6f).row()
             }, {

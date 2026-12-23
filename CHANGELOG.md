@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.19.3 - 2026-12-23
+- Extreme mode has its own place under Choose a battle: the four-gun tank and a platinum base from the start, with its own best score. The rare supply drop is still there.
+
 ## 0.19.2 - 2026-12-23
 - New app icon, made from the game's own tank.
 - The Android app is a new native game, rebuilt from scratch. There is no web page inside it any more.

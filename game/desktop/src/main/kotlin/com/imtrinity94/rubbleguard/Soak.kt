@@ -14,7 +14,7 @@ object Soak {
     @JvmStatic fun main(a: Array<String>) {
         var ends = 0; var wins = 0; var folds = 0; val powers = DROPS + "extreme"
         for (kind in Battle.entries) for (map in 1..if (kind == Battle.MAPS || kind == Battle.ANGEL) 16 else 4) {
-            var w = World(); val name = "$kind $map"; w.diffKey = listOf("easy", "medium", "hard").random(); w.angelMode = kind == Battle.ANGEL; w.horde = kind == Battle.HORDE || kind == Battle.GOD; w.god = kind == Battle.GOD
+            var w = World(); val name = "$kind $map"; w.diffKey = listOf("easy", "medium", "hard").random(); w.angelMode = kind == Battle.ANGEL; w.extreme = kind == Battle.EXTREME; w.god = kind == Battle.GOD || w.extreme; w.horde = kind == Battle.HORDE || w.god
             var over = false; val show = object : Show { override fun finished() { over = true } }; w.show = show
             if (kind == Battle.DAILY) w.startDaily(sizes.random()) else w.fresh(if (w.horde) 1 else map, sizes.random()); w.lives = 12
             for (n in 1..14000) {

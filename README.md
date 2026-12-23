@@ -8,7 +8,7 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 
 <p>
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="23%" alt="A daytime battle on map 1">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="23%" alt="God mode with an angel tank">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="23%" alt="Extreme mode with the four-gun tank">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="23%" alt="A night map">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="23%" alt="The garage">
 </p>
@@ -18,7 +18,7 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 - **Maps:** 16 maps in two acts with a story, "The Last Relay" and "The Counterattack", including dramatic set pieces. See SECRETS.md for spoilers.
 - **Last stand:** level 4 gun and stone walls against endless waves.
 - **God mode:** a monster tank with three guns, against an enemy monster at the end of every wave.
-- **Extreme god mode:** an ultra-rare drop, with artillery, minelayers, bomb trucks and the Fortress.
+- **Extreme mode:** a tank with four guns and a platinum base, against artillery, minelayers, bomb trucks and the Fortress.
 
 ## Also in the game
 

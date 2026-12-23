@@ -26,6 +26,7 @@ enum class Battle(val title: String, val text: String, val picture: String) {
     MAPS("Campaign", "16 maps, from the yard to the Colossus. Three stars on each.", "hero"),
     HORDE("Last stand", "Endless waves of up to 12 tanks. You start with the level 4 gun and stone walls.", "hero3"),
     GOD("God mode", "Drive a triple-gun monster tank. An enemy monster closes every wave.", "monster"),
+    EXTREME("Extreme mode", "Four guns and a platinum base, against monsters, artillery and the Fortress.", "extreme"),
     ANGEL("Angel mode", "The campaign with an angel tank at your side, for double points.", "angel"),
     DAILY("Daily challenge", "One map a day, the same for everyone. Clear it for 2 medals.", "ghost")
 }
@@ -96,14 +97,14 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     fun toTitle() { mode = Mode.TITLE; stopLoops(); begin(World().apply { demo = true; lives = 99; startStage((1..3).random(), if (sw > sh) (2 * ((sw / (sh / 13) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) to 13 else 13 to (13 * sh / sw).roundToInt().coerceIn(11, 23)) }); platform.awake(false); screens.title() }
     private fun start(name: String, line: String, go: () -> Unit) = screens.doors(name, line) { mode = Mode.PLAY; go(); platform.awake(true); screens.battle(); keepBattle() }
     fun launch(kind: Battle, map: Int) {
-        logAbandoned(); val w = World(); w.diffKey = store.diff; w.ups = store.ups; w.angelMode = kind == Battle.ANGEL; w.horde = kind == Battle.HORDE || kind == Battle.GOD; w.god = kind == Battle.GOD
-        val s = STORY[(map - 1) % STORY.size]; val (a, b) = if (kind == Battle.MAPS || kind == Battle.ANGEL) "Map $map: ${s.first}" to s.second else kind.title to if (kind == Battle.DAILY) "The same battle for everyone today." else if (kind == Battle.GOD) "Drive it like you stole it." else "Hold as long as you can."
+        logAbandoned(); val w = World(); w.diffKey = store.diff; w.ups = store.ups; w.angelMode = kind == Battle.ANGEL; w.extreme = kind == Battle.EXTREME; w.god = kind == Battle.GOD || w.extreme; w.horde = kind == Battle.HORDE || w.god
+        val s = STORY[(map - 1) % STORY.size]; val (a, b) = if (kind == Battle.MAPS || kind == Battle.ANGEL) "Map $map: ${s.first}" to s.second else kind.title to if (kind == Battle.DAILY) "The same battle for everyone today." else if (kind == Battle.EXTREME) "Everything they have is coming." else if (kind == Battle.GOD) "Drive it like you stole it." else "Hold as long as you can."
         start(a, b) { mode = Mode.PLAY; if (kind == Battle.DAILY) w.startDaily(wantSize()) else w.fresh(if (w.horde) 1 else map, wantSize()); begin(w) }
     }
     private fun logAbandoned() { battle?.let { if (it.score > 0) store.log(LogEntry(System.currentTimeMillis(), it.modeName, it.stage, it.score, 0, if (it.daily != 0) "medium" else it.diffKey, if (it.cheated) 1 else 0)) }; dropBattle() }
     fun dropBattle() { battle = null; platform.saveBattle(null) }
     fun nextMap() { val w = world; val n = w.stage + 1; val s = STORY[(n - 1) % STORY.size]; start("Map $n: ${s.first}", s.second) { w.startStage(n, wantSize()); begin(w) } }
-    fun again() { val w = world; if (w.daily != 0) launch(Battle.DAILY, 1) else launch(if (w.god) Battle.GOD else if (w.horde) Battle.HORDE else if (w.angelMode) Battle.ANGEL else Battle.MAPS, w.stage) }
+    fun again() { val w = world; if (w.daily != 0) launch(Battle.DAILY, 1) else launch(if (w.extreme) Battle.EXTREME else if (w.god) Battle.GOD else if (w.horde) Battle.HORDE else if (w.angelMode) Battle.ANGEL else Battle.MAPS, w.stage) }
     /** Goes on with the saved battle. If the screen has another shape now, its map starts again in the new layout. */
     fun carryOn(quiet: Boolean = false) {
         val w = battle ?: return; val go = {
@@ -121,8 +122,8 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     /** The battle is over: scores, stars and medals. */
     override fun finished() {
         val w = world; if (w.demo) { w.level = 0; w.startStage((1..3).random(), w.cols to w.rows); return }
-        val s = store; val board = if (w.angelMode) "angelBest" else if (w.god) "godBest" else if (w.horde) "hordeBest" else "best"
-        if (!w.cheated && w.daily == 0) { when (board) { "best" -> s.best = max(s.best, w.score); "hordeBest" -> s.hordeBest = max(s.hordeBest, w.score); "godBest" -> s.godBest = max(s.godBest, w.score); else -> s.angelBest = max(s.angelBest, w.score) }; platform.score(board, w.score) }
+        val s = store; val board = if (w.angelMode) "angelBest" else if (w.extreme) "extremeBest" else if (w.god) "godBest" else if (w.horde) "hordeBest" else "best"
+        if (!w.cheated && w.daily == 0) { when (board) { "best" -> s.best = max(s.best, w.score); "hordeBest" -> s.hordeBest = max(s.hordeBest, w.score); "extremeBest" -> s.extremeBest = max(s.extremeBest, w.score); "godBest" -> s.godBest = max(s.godBest, w.score); else -> s.angelBest = max(s.angelBest, w.score) }; platform.score(board, w.score) }
         tally("time", w.t / 60); if (!w.won || w.daily != 0) s.log(LogEntry(System.currentTimeMillis(), w.modeName, w.stage, w.score, if (w.won) 1 else 0, if (w.daily != 0) "medium" else w.diffKey, if (w.cheated) 1 else 0))
         stars = null; freshStars = 0; dailyMedals = 0; wolf = false
         if (w.daily != 0) { val d = s.dailyFor(w.daily); if (!w.cheated) { d.best = max(d.best, w.score); if (w.won && !d.done) { d.done = true; s.medals += 2; dailyMedals = 2; tally("dailies") } } }

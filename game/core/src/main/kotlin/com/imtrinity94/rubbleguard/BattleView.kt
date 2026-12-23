@@ -283,7 +283,7 @@ class BattleView(private val art: Art) {
         }
         g.fortress?.let { v -> for (n in v.guns) if (n.hp > 0) bar(v.x + n.dx, v.y + n.dy - 40, 44f, n.hp, 16, WARN) }
         g.wreck?.let { w -> batch.setColor(0f, 0f, 0f, .7f); rect(w.x - 34, w.y - 66, 68f, 9f); ink(GOLD, 1f); rect(w.x - 32, w.y - 64, 64f * min(1f, w.hold / 180f), 5f) }
-        if (g.titan > 0 && !g.demo) text(clock(g.titan), g.bx + 32f, g.by - 48f, if (g.titan < 600 && g.titan % 40 < 20) WARN else INK)
+        if (g.titan > 0 && !g.demo && !g.extreme) text(clock(g.titan), g.bx + 32f, g.by - 48f, if (g.titan < 600 && g.titan % 40 < 20) WARN else INK)
         for (r in rises) text(r.text, r.x, r.y, GOLD, min(1f, r.life / 20f))
         f.data.setScale(1 / art.dp); batch.setColor(Color.WHITE); batch.end()
     }

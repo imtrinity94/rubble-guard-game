@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 /** Progress kept between games. The names match the web game's save, so its progress codes work here too. */
 @Serializable
 class Store {
-    var best = 0; var hordeBest = 0; var godBest = 0; var angelBest = 0
+    var best = 0; var hordeBest = 0; var godBest = 0; var angelBest = 0; var extremeBest = 0
     var open = 1; var medals = 0; var veteran = 0; var storySeen = false
     var sound = true; var music = true; var swap = false; var haptics = true
     var diff = "medium"; var paint = 1; var paints = listOf(1); var newsreel = false

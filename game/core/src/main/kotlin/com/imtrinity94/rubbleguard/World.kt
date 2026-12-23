@@ -84,6 +84,8 @@ class World {
     val by get() = (rows - 1) * T
 
     var demo = false; var stage = 1; var score = 0; var lives = 3; var level = 0
+    /** Extreme mode: the four-gun tank and the platinum base for the whole battle. Always together with [god] and [horde]. */
+    var extreme = false
     var horde = false; var god = false; var angelMode = false; var daily = 0; var dailyNight = false; var dailyWeather = ""; var diffKey = "medium"
     var ups = mapOf<String, Int>()
     var grid = ByteArray(0); var wear = ByteArray(0); var floor = ByteArray(0); var bridgeDir = ByteArray(0)
@@ -114,7 +116,7 @@ class World {
     val left get() = queue.size + tanks.count { it.foe }
     /** Which hand-made map this is, 1 to 16, in the map-based modes only; the set pieces hang off this. */
     val special get() = if (!horde && !god && !demo) (stage - 1) % MAPS.size + 1 else 0
-    val modeName get() = if (daily != 0) "Daily challenge" else if (god) "God mode" else if (horde) "Last stand" else if (angelMode) "Angel mode" else "Maps"
+    val modeName get() = if (daily != 0) "Daily challenge" else if (extreme) "Extreme mode" else if (god) "God mode" else if (horde) "Last stand" else if (angelMode) "Angel mode" else "Maps"
 
     fun say(s: String) = sayTwo(s, "", 110)
     fun sayTwo(a: String, b: String, n: Int = 200) { note = a; sub = b; noteT = n; noteMax = n; noteId++ }
@@ -234,6 +236,7 @@ class World {
     }
     fun startStage(n: Int, size: Pair<Int, Int>) {
         if (wreck != null) angelLost = true
+        if (extreme) { xt = EXTREME_TIME; xwave = 0; xkills = 0; bossIn = 600 }
         entry = Entry(score, lives, level, fast, mon, gunUps, xt, crew, saved, homeTotal, angelLost)
         wreck = null; rescued = false; stage = n; tanks.clear(); shells.clear(); drop = null; queue = makeQueue(n); made = 0; tries = 0; spawnIn = 40; jam = 0; fort = 0
         titan = if (xt > 0) xt else if (god) TITAN_TIME else 0; bossDue = 0; frozen = 0; mines.clear(); strikes.clear(); fortress = null; fortDue = false; carry = 0; mapDeaths = 0; mapSaved = 0
@@ -347,7 +350,7 @@ class World {
         boom(t.x, t.y, big(t)); tanks.remove(t)
         if (t.friend) { angelDown(t); return }
         if (t.hero) {
-            mapDeaths++; carry = 0; fast = false; mon = false; hover = 0; gunUps = 0; if (!horde) level = 0; if (xt > 0) endExtreme()
+            mapDeaths++; carry = 0; fast = false; mon = false; hover = 0; gunUps = 0; if (!horde) level = 0; if (xt > 0 && !extreme) endExtreme()
             if (!demo) { lives--; show.rumble(140); if (lives > 0) { crew++; sayTwo("Crew $crew gave everything", "The next crew rolls out.", 170) } }
             if (lives > 0 || demo) back = 70 else if (endIn == 0) { endIn = 120; won = false }
             return
@@ -631,10 +634,10 @@ class World {
     /* ---- one tick ---- */
     fun step() {
         t++; if (noteT > 0) noteT--
-        if (jam > 0) jam--; if (fort > 0 && --fort == 0) ringWalls(BRICK); if (titan > 0 && --titan == 0) { ringWalls(if (horde) STONE else BRICK); say("Guard gone") }
+        if (jam > 0) jam--; if (fort > 0 && --fort == 0) ringWalls(BRICK); if (titan > 0 && !extreme && --titan == 0) { ringWalls(if (horde) STONE else BRICK); say("Guard gone") }
         if (frozen > 0) frozen--; hoverStep(); plane?.let { if (++it.t >= it.max) plane = null }; if (strikeDue > 0 && --strikeDue == 0) airStrike(); wreckStep()
         if (weather == "sand") { if (storm > 0) { if (--storm == 0) stormIn = 1800 } else if (--stormIn <= 0) { storm = 720; say("Sandstorm"); sound("wind") } }
-        if (xt > 0 && fortress == null && --xt == 0) endExtreme(); extremeStep(); specialStep()
+        if (xt > 0 && !extreme && fortress == null && --xt == 0) endExtreme(); extremeStep(); specialStep()
         if (back > 0 && --back == 0) { if (blocked(bx - 2 * T + 32f, by + 32f)) back = 10 else spawnHero() }
         if (bossDue > 0) { val x = doors().random() * T + 32f; if (!blocked(x, 32f, SZ + 4)) { bossDue--; tanks += newTank("boss", x, 32f, 2).apply { speed *= d.speed; carrier = true; hp = if (xt > 0) min(15, 3 + 3 * xwave) else MONSTER_HP; max = hp } } }
         val foes = tanks.count { it.foe && !KINDS.getValue(it.kind).special }; val cap = (if (horde) min(12, 7 + stage) else min(6, 3 + (stage + 1 shr 1))) + d.cap; val gates = doors()
