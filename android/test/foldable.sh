@@ -7,10 +7,15 @@ mkdir -p shots
 adb install -r dist/*-debug.apk
 adb logcat -c
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
-fail() { echo "FAILED: $1"; shot failed; adb logcat -d > shots/logcat.txt; tail -40 shots/logcat.txt; exit 1; }
+fail() { echo "FAILED: $1"; shot failed; adb logcat -d > shots/logcat.txt; grep -E ' [EWIF] (RubbleGuard|chromium|cr_|AndroidRuntime|WebView)' shots/logcat.txt | tail -40; exit 1; }
 ask() { python3 android/test/ask.py "$1"; }
 expect() { local got; got=$(ask "$2"); echo "$1: $got"; [ "$got" = "$3" ] || fail "$1: wanted $3, got $got"; }
-start() { adb shell am start -W -n $APP/.MainActivity; sleep 8; }
+# opens the app and waits until the game answers
+start() {
+  adb shell am start -W -n $APP/.MainActivity
+  for _ in $(seq 30); do sleep 2; [ "$(ask 'typeof rubble' 2>/dev/null)" = object ] && { sleep 3; return; }; done
+  ask "document.readyState+' '+location.href+' '+document.body.innerText.slice(0,200)"; fail "the game did not load"
+}
 
 adb shell device_state print-states 2>/dev/null || adb shell cmd device_state print-states
 adb shell settings put secure immersive_mode_confirmations confirmed
