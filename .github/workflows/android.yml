@@ -66,6 +66,14 @@ jobs:
           cp android/build/outputs/apk/debug/android-debug.apk "dist/RubbleGuard-${VERSION}-debug.apk"
           ls -la dist
           for apk in dist/*.apk; do unzip -l "$apk" | grep -cE 'assets/game.atlas|lib/(arm64-v8a|x86_64)/libgdx(-freetype)?.so' | grep -qx 5 || { echo "Files are missing from $apk"; exit 1; }; done
+      # Players can only update between APKs signed with the same key, so a release must never go out with another one.
+      - name: Check the signing key
+        run: |
+          SIGNER=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs dist/RubbleGuard-${{ steps.apk.outputs.version }}.apk | grep -m1 -oP 'SHA-256 digest: \K[0-9a-f]+')
+          echo "signed by $SIGNER"
+          if [ "$SIGNER" = "f4d60aed07b611a3d7cfd8f657a542951a1436dcf5c12906f4f2fff25223fec4" ]; then echo "This is the release key"
+          elif [ "$HAS_UPLOAD_KEY" = true ] || [ "$GITHUB_REF" = refs/heads/main ]; then echo "Not signed with the release key"; exit 1
+          else echo "Test key, fine for a branch"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: RubbleGuard-apk
