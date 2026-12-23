@@ -1,12 +1,12 @@
 name: Android app
 
-# Builds the APK on every push that touches the game or the app, and tries it on a foldable emulator.
-# On main, a new versionName in android/app/build.gradle.kts also publishes a GitHub release with the APK.
+# Builds the APK on every push that touches the Android game, and tries it on a foldable emulator.
+# On main, a new versionName in game/android/build.gradle.kts also publishes a GitHub release with the APK.
 
 on:
   push:
     branches: [ '**' ]
-    paths: [ 'index.html', 'fonts/**', 'android/**', '.github/workflows/android.yml' ]
+    paths: [ 'game/**', '.github/workflows/android.yml' ]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       HAS_UPLOAD_KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
     defaults:
       run:
-        working-directory: android
+        working-directory: game
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -35,23 +35,28 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Play every map and mode without a screen
+        run: |
+          ./gradlew --no-daemon :desktop:installDist
+          java -cp "desktop/build/install/desktop/lib/*" com.imtrinity94.rubbleguard.Soak
+
       - name: Build the APKs
-        run: ./gradlew --no-daemon assembleDebug assembleRelease lintVitalRelease
+        run: ./gradlew --no-daemon :android:assembleDebug :android:assembleRelease :android:lintVitalRelease
 
       - name: Name the APKs
         id: apk
         run: |
-          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' android/build.gradle.kts)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/RubbleGuard-${VERSION}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/RubbleGuard-${VERSION}-debug.apk"
+          cp android/build/outputs/apk/release/android-release.apk "dist/RubbleGuard-${VERSION}.apk"
+          cp android/build/outputs/apk/debug/android-debug.apk "dist/RubbleGuard-${VERSION}-debug.apk"
           ls -la dist
-          for apk in dist/*.apk; do unzip -l "$apk" | grep -E 'assets/(index.html|fonts/.*woff2)' || { echo "The game is missing from $apk"; exit 1; }; done
+          for apk in dist/*.apk; do unzip -l "$apk" | grep -cE 'assets/game.atlas|lib/(arm64-v8a|x86_64)/libgdx(-freetype)?.so' | grep -qx 5 || { echo "Files are missing from $apk"; exit 1; }; done
       - uses: actions/upload-artifact@v4
         with:
           name: RubbleGuard-apk
-          path: android/dist/*.apk
+          path: game/dist/*.apk
 
       # Google Play: an App Bundle signed with the private upload key, kept as a private Actions artifact.
       - name: Build the Play App Bundle
@@ -63,7 +68,7 @@ jobs:
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          UPLOAD_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks" ./gradlew --no-daemon bundleRelease -Pplay=true
+          UPLOAD_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks" ./gradlew --no-daemon :android:bundleRelease -Pplay=true
           rm -f "$RUNNER_TEMP/upload.jks"
       - uses: actions/upload-artifact@v4
         if: env.HAS_UPLOAD_KEY == 'true' && github.ref == 'refs/heads/main'
@@ -87,7 +92,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - run: pip install websocket-client
       - name: Play, fold, unfold, close and continue
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -99,7 +103,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: timeout 1080 bash android/test/foldable.sh
+          script: timeout 1080 bash game/android/test/foldable.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

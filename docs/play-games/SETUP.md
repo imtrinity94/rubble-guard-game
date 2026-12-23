@@ -21,7 +21,7 @@ Create four, all "larger is better", with exactly these names:
 
 ## 4. Connect the app
 1. On the Achievements page choose **Get resources** and copy the Android XML.
-2. Paste it over everything in `android/app/src/main/res/values/games-ids.xml`. The app finds each ID by its name, for example `achievement_first_blood` and `leaderboard_last_stand`.
+2. Paste it over everything in `game/android/src/main/res/values/games-ids.xml`. The app finds each ID by its name, for example `achievement_first_blood` and `leaderboard_last_stand`.
 3. Raise `versionCode` and `versionName`, then push to `main`.
 
 ## 5. Test, then publish

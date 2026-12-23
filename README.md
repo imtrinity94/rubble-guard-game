@@ -28,7 +28,7 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 
 Download the APK from [Releases](https://github.com/imtrinity94/rubble-guard-game/releases). It needs Android 8 or later and works on phones, tablets and foldables.
 
-The app in `android/` shows the same `index.html` as the website, so there is one game to maintain. GitHub builds it on every push and tries it on a foldable emulator. To release a new version, raise `versionCode` and `versionName` in `android/app/build.gradle.kts` and add the version to the changelog.
+The Android game in `game/` is its own native game (Kotlin and libGDX), separate from the website’s `index.html`. `game/core` holds the game, `game/android` the app, `game/desktop` a test runner, and `art/` the scripts that make the pictures and sounds. GitHub builds it on every push and tries it on a foldable emulator. To release a new version, raise `versionCode` and `versionName` in `game/android/build.gradle.kts` and add the version to the changelog.
 
 Google Play Games achievements and leaderboards: see [docs/play-games/SETUP.md](docs/play-games/SETUP.md).
 

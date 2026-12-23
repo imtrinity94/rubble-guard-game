@@ -86,6 +86,8 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     private fun refitPlaying() = Gdx.app.getPreferences("refit").let { p -> val on = p.getBoolean("playing", false); p.putBoolean("playing", false); p.flush(); on }
     /** Called just before the app restarts for a new screen size. */
     fun prepareRefit() { val on = mode == Mode.PLAY || mode == Mode.PAUSE; keepBattle(); save(); Gdx.app.getPreferences("refit").apply { putBoolean("playing", on); flush() } }
+    /** One line on what the game is doing, for the tests. */
+    fun state() = "$mode ${world.cols}x${world.rows} score=${world.score} map=${world.stage} pad=$padOn screen=${Gdx.graphics.width}x${Gdx.graphics.height}"
     fun look() { view.paint = PAINTS[store.paint].sprite; view.sepia = store.newsreel; view.repaint() }
     fun save() = platform.saveProgress(store.toJson())
 
@@ -214,7 +216,7 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     }
     private val held = ArrayList<Int>()
     private val back = object : InputAdapter() { override fun keyDown(k: Int): Boolean { if (k == Input.Keys.BACK || k == Input.Keys.ESCAPE) { goBack(); return true }; return false } }
-    private fun goBack() { if (!ready) return; if (mode == Mode.INTRO) skipIntro() else if (screens.busy) Unit else if (mode == Mode.PLAY) pauseGame() else if (screens.back()) play("click") else if (mode == Mode.TITLE) platform.leave() else toTitle() }
+    fun goBack() { if (!ready) return; if (mode == Mode.INTRO) skipIntro() else if (screens.busy) Unit else if (mode == Mode.PLAY) pauseGame() else if (screens.back()) play("click") else if (mode == Mode.TITLE) platform.leave() else toTitle() }
     private val keys = object : InputAdapter() {
         private fun way(k: Int) = when (k) { Input.Keys.UP, Input.Keys.W -> 0; Input.Keys.RIGHT, Input.Keys.D -> 1; Input.Keys.DOWN, Input.Keys.S -> 2; Input.Keys.LEFT, Input.Keys.A -> 3; else -> -1 }
         override fun keyDown(k: Int): Boolean {

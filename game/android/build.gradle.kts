@@ -3,14 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// The game itself is the index.html at the top of the repo, the same file the website serves.
-val gameFiles = tasks.register<Sync>("gameFiles") {
-    from(rootProject.file("..")) {
-        include("index.html", "fonts/**")
-    }
-    into(layout.buildDirectory.dir("game"))
-}
-
 android {
     namespace = "com.imtrinity94.rubbleguard"
     compileSdk = 36
@@ -19,8 +11,8 @@ android {
         applicationId = "com.imtrinity94.rubbleguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1800
-        versionName = "0.18.0"
+        versionCode = 1900
+        versionName = "0.19.0"
     }
 
     // One fixed key for every build, so a new APK installs over the previous one.
@@ -53,7 +45,8 @@ android {
         }
     }
 
-    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("game").get().asFile)
+    sourceSets["main"].assets.srcDir(rootProject.file("assets"))
+    sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("natives").get().asFile)
 
     buildFeatures { buildConfig = true }
     compileOptions {
@@ -62,15 +55,21 @@ android {
     }
 }
 
-tasks.named("preBuild") { dependsOn(gameFiles) }
-
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
+val abis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+val natives = abis.associateWith { configurations.create("natives-$it") { isTransitive = false } }
+
 dependencies {
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.webkit:webkit:1.12.1")
-    implementation("androidx.window:window:1.3.0")
+    implementation(project(":core"))
+    implementation("com.badlogicgames.gdx:gdx-backend-android:1.14.2")
     implementation("com.google.android.gms:play-services-games-v2:22.1.0")
+    for ((abi, into) in natives) for (lib in listOf("gdx-platform", "gdx-freetype-platform")) into("com.badlogicgames.gdx:$lib:1.14.2:natives-$abi")
 }
+
+// libGDX ships its native code in jars, one per processor type; Android wants a folder for each
+val copyNatives = tasks.register<Sync>("copyNatives") {
+    for ((abi, from) in natives) from(provider { from.map { zipTree(it) } }) { include("*.so"); into(abi) }
+    into(layout.buildDirectory.dir("natives"))
+}
+tasks.named("preBuild") { dependsOn(copyNatives) }
