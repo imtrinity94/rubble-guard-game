@@ -16,7 +16,9 @@ expect() {
   fail "$1: wanted $2, got $got"
 }
 tell() { adb shell am start -n $APP/.MainActivity "$@" >/dev/null; }
-awake() { adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; tell; }
+awake() { adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 1; }
+# opening the app again from outside pauses the battle, as it should, so this only goes on with a paused one
+goon() { sleep 4; state | grep -q '^PAUSE' && tell --ez go true; }
 restarts() { timeout 20 adb logcat -d -s RubbleGuard:I | grep -c 'Restarting for'; }
 
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -34,12 +36,12 @@ A=$(state | grep -oE '[0-9]+x[0-9]+' | head -1)
 adb emu fold; sleep 5; awake
 expect "restarted folded, same battle" "^(PLAY|PAUSE).*score=4[3-9]"
 for _ in $(seq 10); do [ "$(restarts)" -ge 1 ] && break; sleep 2; done; [ "$(restarts)" -ge 1 ] || fail "folding did not restart the game"
-sleep 4; expect "playing on the cover screen" "^PLAY.*score=4[3-9]"; shot 4-folded
+goon; expect "playing on the cover screen" "^PLAY.*score=4[3-9]"; shot 4-folded
 B=$(state | grep -oE '[0-9]+x[0-9]+' | head -1); echo "unfolded: $A; folded: $B"; [ "$A" != "$B" ] || fail "the field did not change when folding"
 
 adb emu unfold; sleep 5; awake
 for _ in $(seq 10); do [ "$(restarts)" -ge 2 ] && break; sleep 2; done; [ "$(restarts)" -ge 2 ] || fail "unfolding did not restart the game"
-sleep 4; expect "playing unfolded" "^PLAY $A .*score=4[3-9]"; shot 5-unfolded
+goon; expect "playing unfolded" "^PLAY $A .*score=4[3-9]"; shot 5-unfolded
 sleep 5; [ "$(restarts)" -eq 2 ] || fail "restarted $(restarts) times for two changes"
 
 adb shell input keyevent KEYCODE_BACK; expect "back pauses" "^PAUSE"; shot 6-paused
