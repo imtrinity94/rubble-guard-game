@@ -6,7 +6,8 @@ APP=com.imtrinity94.rubbleguard
 mkdir -p shots
 adb install -r dist/*-debug.apk
 adb logcat -G 8M; adb logcat -c
-shot() { timeout 30 adb exec-out screencap -p > "shots/$1.png"; }
+# screencap writes a warning about the second display in front of the picture
+shot() { timeout 30 adb exec-out screencap -p | python3 -c "import sys;d=sys.stdin.buffer.read();sys.stdout.buffer.write(d[max(0,d.find(b'\\x89PNG')):])" > "shots/$1.png"; }
 state() { timeout 20 adb logcat -d -s RubbleGuard:I | grep ' state ' | tail -1 | sed 's/.* state //'; }
 fail() { echo "FAILED: $1"; echo "state: $(state)"; shot failed; timeout 30 adb logcat -d > shots/logcat.txt; grep -E ' [EWIF] (RubbleGuard|AndroidRuntime|DEBUG|libc|lowmemorykiller|ActivityTaskManager)' shots/logcat.txt | grep -v ' state ' | tail -50; exit 1; }
 # waits until the state matches a pattern; the emulator is slow

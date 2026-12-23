@@ -198,8 +198,14 @@ class BattleView(private val art: Art) {
 
     /* ---- the whole picture ---- */
     /** Draws the battle into the given part of the screen, in pixels from the lower left. */
+    /** How finely the battle is drawn. It drops a step whenever the phone can't keep up, so the game stays smooth. */
+    private var detail = 1f; private var pace = 0f; private var slowFor = 0f
+    private fun keepUp(dt: Float) {
+        pace += (dt - pace) * .06f; slowFor = if (pace > 1 / 42f) slowFor + dt else 0f
+        if (slowFor > 1.2f && detail > .4f) { detail = max(.4f, detail * .78f); slowFor = 0f; pace = 1 / 60f }
+    }
     fun draw(x: Int, y: Int, w: Int, h: Int, dt: Float) {
-        time += dt; size(w, h); cam.setToOrtho(false, W, H); val g = world
+        keepUp(dt); time += dt; size((w * detail).toInt(), (h * detail).toInt()); cam.setToOrtho(false, W, H); val g = world
         if (dirtyGround) paintGround(); if (dirtyWalls) paintWalls(); paintMarks()
         into(scene!!) {
             clear(0f, 0f, 0f, 1f); batch.disableBlending(); batch.setColor(Color.WHITE); whole(ground!!, W, H); batch.enableBlending()
