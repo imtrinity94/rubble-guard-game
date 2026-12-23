@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.0 - 2026-12-23
+- Android app: the same game as an installable APK. Works offline, full screen, with Bluetooth and USB controllers. Android's own backup carries your progress to a new phone.
+- Folding phones: the battlefield now changes shape during a battle when you fold, unfold, turn or split the screen. The battle pauses, your walls, tanks and score stay, and ground is added or cut at the top and sides. In the app, half-folding the phone like a laptop puts the battle on the upper half and the controls on the lower half.
+- Continue: a battle is saved as you play. Close the game and pick it up again from the main menu.
+- Service record: lifetime totals, best scores, your last 50 games and 24 trophies.
+- Move your progress between the website, the app and other devices with a code, at the bottom of the Service record.
+- Ready for Google Play Games achievements and leaderboards. They switch on once the game is set up in Play Console (docs/play-games/SETUP.md).
+- Sound stops when the game goes to the background. Fonts are part of the game, so nothing is loaded from other sites.
+
 ## 0.17.2 - 2026-12-22
 - Your shells fly about 30% faster at every gun level (level 1: 8.5 to 11; level 2 and up, including monster and extreme tanks: 11.5 to 14.5). The angel tank's shells are faster too. Enemy shells are unchanged.
 

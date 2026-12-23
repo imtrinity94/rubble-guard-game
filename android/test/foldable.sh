@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Runs on a foldable emulator: starts a battle, folds and unfolds, closes the app, and continues the battle.
+# Uses the debug build, whose page can be asked for its state. Fails on a crash or a wrong state.
+set -u
+APP=com.imtrinity94.rubbleguard
+mkdir -p shots
+adb install -r dist/*-debug.apk
+adb logcat -c
+shot() { adb exec-out screencap -p > "shots/$1.png"; }
+fail() { echo "FAILED: $1"; shot failed; adb logcat -d > shots/logcat.txt; tail -40 shots/logcat.txt; exit 1; }
+ask() { python3 android/test/ask.py "$1"; }
+expect() { local got; got=$(ask "$2"); echo "$1: $got"; [ "$got" = "$3" ] || fail "$1: wanted $3, got $got"; }
+start() { adb shell am start -W -n $APP/.MainActivity; sleep 8; }
+
+adb shell device_state print-states 2>/dev/null || adb shell cmd device_state print-states
+adb shell settings put secure immersive_mode_confirmations confirmed
+start; shot 1-title
+expect "game is on its title screen" "rubble.G.mode" title
+expect "fonts are in the app" "document.fonts.load('700 16px \"Saira Semi Condensed\"').then(f=>f.length)" 1
+echo "screen: $(ask "[innerWidth,innerHeight,devicePixelRatio].join()")"
+
+ask "rubble.store().storySeen=true;document.getElementById('mGo').click()"; sleep 4; shot 2-playing
+expect "battle started" "rubble.G.mode" play
+A=$(ask "rubble.size().join('x')+' on '+innerWidth+'x'+innerHeight")
+
+adb emu fold; sleep 6
+adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 3; shot 3-folded
+adb shell am start -n $APP/.MainActivity; sleep 3; shot 4-folded-app
+B=$(ask "rubble.size().join('x')+' on '+innerWidth+'x'+innerHeight")
+echo "unfolded: $A; folded: $B"; [ "$A" != "$B" ] || fail "the field did not change when folding"
+expect "battle is waiting" "rubble.G.mode" pause
+expect "field suits the folded screen" "rubble.misfit()" false
+ask "document.getElementById('mGo').click()"; sleep 3; shot 5-folded-playing
+adb emu unfold; sleep 6; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 2; shot 6-unfolded
+expect "field suits the unfolded screen" "rubble.misfit()" false
+
+ask "rubble.G.score=4321;document.getElementById('mGo').click()"; sleep 2
+adb shell input keyevent KEYCODE_BACK; sleep 1
+expect "back pauses" "rubble.G.mode" pause
+adb shell am force-stop $APP; sleep 1; start; shot 7-reopened
+expect "battle offered after closing the app" "document.getElementById('mCont').hidden" false
+ask "document.getElementById('mCont').click()"; sleep 3; shot 8-continued
+expect "same battle" "rubble.G.score>=4321" true
+
+adb shell input gamepad keyevent KEYCODE_BUTTON_START; sleep 1
+expect "controller Start pauses" "rubble.G.mode" pause
+adb shell input gamepad keyevent KEYCODE_BUTTON_START; sleep 1; shot 9-controller
+expect "controller hides the touch buttons" "document.body.classList.contains('pad')" true
+
+adb shell run-as $APP cat shared_prefs/progress.xml | head -c 300; echo
+adb logcat -d > shots/logcat.txt
+grep -q "FATAL EXCEPTION" shots/logcat.txt && fail "the app crashed"
+grep -E " E RubbleGuard" shots/logcat.txt && fail "the game reported an error"
+# the release APK opens too
+adb uninstall $APP >/dev/null; adb install "$(ls dist/*.apk | grep -v debug)"; adb shell am start -W -n $APP/.MainActivity; sleep 8; shot 10-release
+adb shell pidof $APP || fail "the release build is not running"
+echo "All checks passed"

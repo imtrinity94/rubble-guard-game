@@ -1,0 +1,10 @@
+<resources>
+    <color name="ground">#1D1B1A</color>
+    <color name="icon_background">#B9462A</color>
+    <style name="Theme.RubbleGuard" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorBackground">@color/ground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

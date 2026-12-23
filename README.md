@@ -15,16 +15,25 @@ A free top-down tank game for phones and computers. Defend your base, collect po
 
 - Missions and stars on every map, a daily challenge, and a garage for paint colours and upgrades.
 - Ice, mud, bridges, ghost tanks, prisoner rescues, rain, sandstorms and night maps.
+- Continue a battle after closing the game, and a service record with 24 trophies and your recent games.
 - Angel mode, with a friendly monster tank on your side.
 
 ## Controls
 
 - **Phone:** direction pad and fire button. Their sides can be swapped in the menu.
 - **Computer:** arrow keys or WASD, Space to fire, P to pause.
-- **Game controller:** Bluetooth or USB, in Chrome. Stick or D-pad to drive, A to fire, Start to pause.
+- **Game controller:** Bluetooth or USB, in Chrome or the Android app. Stick or D-pad to drive, A to fire, Start to pause.
+
+## Android app
+
+Download the APK from [Releases](https://github.com/imtrinity94/rubble-guard-game/releases). It needs Android 8 or later and works on phones, tablets and foldables.
+
+The app in `android/` shows the same `index.html` as the website, so there is one game to maintain. GitHub builds it on every push and tries it on a foldable emulator. To release a new version, raise `versionCode` and `versionName` in `android/app/build.gradle.kts` and add the version to the changelog.
+
+Google Play Games achievements and leaderboards: see [docs/play-games/SETUP.md](docs/play-games/SETUP.md).
 
 ## Run it
 
-The game is one file with no build step. Open `index.html` in a browser.
+The game is one file, plus its fonts, with no build step. Open `index.html` in a browser.
 
 All art, maps and music are original. See [CHANGELOG.md](CHANGELOG.md) for versions.
