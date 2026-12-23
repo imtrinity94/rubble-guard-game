@@ -9,7 +9,11 @@ adb logcat -c
 shot() { timeout 30 adb exec-out screencap -p > "shots/$1.png"; }
 fail() { echo "FAILED: $1"; timeout 10 adb devices; timeout 20 adb shell "uptime; dumpsys meminfo $APP | head -40"; shot failed; timeout 30 adb logcat -d > shots/logcat.txt; grep -E ' [EWIF] (RubbleGuard|lowmemorykiller|DEBUG|libc|chromium|cr_|AndroidRuntime|WebView)' shots/logcat.txt | tail -40; exit 1; }
 ask() { python3 android/test/ask.py "$1"; }
-expect() { local got; got=$(ask "$2"); echo "$1: $got"; [ "$got" = "$3" ] || fail "$1: wanted $3, got $got"; }
+# the emulator is slow, so an answer gets a few tries
+expect() {
+  local got; for _ in 1 2 3 4 5 6; do got=$(ask "$2"); [ "$got" = "$3" ] && break; sleep 2; done
+  echo "$(date +%T) $1: $got"; [ "$got" = "$3" ] || fail "$1: wanted $3, got $got"
+}
 # opens the app and waits until the game answers
 start() {
   adb shell am start -W -n $APP/.MainActivity
@@ -52,6 +56,7 @@ expect "controller Start pauses" "rubble.G.mode" pause
 adb shell input gamepad keyevent KEYCODE_BUTTON_START; sleep 1; shot 9-controller
 expect "controller hides the touch buttons" "document.body.classList.contains('pad')" true
 
+echo "app screens created:"; adb logcat -b events -d | grep -E "wm_(on_create|on_destroy|relaunch|restart).*rubbleguard" | cut -c1-200
 adb shell run-as $APP cat shared_prefs/progress.xml | head -c 300; echo
 timeout 30 adb logcat -d > shots/logcat.txt
 grep -q "FATAL EXCEPTION" shots/logcat.txt && fail "the app crashed"

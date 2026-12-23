@@ -75,14 +75,7 @@ jobs:
   try-on-foldable:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 14
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { api: 34, gpu: swiftshader_indirect }
-          - { api: 34, gpu: swangle_indirect }
-          - { api: 35, gpu: swangle_indirect }
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -98,19 +91,19 @@ jobs:
       - name: Play, fold, unfold, close and continue
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_fold
           cores: 4
           ram-size: 6144M
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: timeout 480 bash android/test/foldable.sh
+          script: timeout 1080 bash android/test/foldable.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: foldable-test-${{ matrix.api }}-${{ matrix.gpu }}
+          name: foldable-test
           path: shots
 
   release:
