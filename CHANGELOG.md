@@ -2,6 +2,7 @@
 
 ## 0.19.5 - 2026-12-24
 - Fixed: on square and wide screens, stage 10 could shut your tank in at the bottom. Every stage now has a way from your base to all enemy gates that doesn't depend on a bridge.
+- The closed corners under the buttons are smaller, so there is more room to drive, and a button fades while your tank is close to it.
 - Prisoners are only held where your tank can get to them.
 
 ## 0.19.4 - 2026-12-24

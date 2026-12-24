@@ -55,9 +55,9 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         if (a <= b * 1.02f) r = (b / (a / 13)).roundToInt().coerceIn(11, 23) else { r = if (b < 520) 11 else 13; c = (2 * ((a / (b / r) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) }
         return c to r
     }
-    /** On tall screens the buttons have a panel below the field. On the others they lie over its lower corners, and those are closed to tanks. */
+    /** On tall screens the buttons have a panel below the field. On the others they lie over its lower corners. Those are closed to tanks, all but the outermost tile, so a tank can be partly under a button but never lost there. */
     private fun wantCorner(size: Pair<Int, Int>): Pair<Int, Int> {
-        measure(true); if (strip > 0) return 0 to 0; val (c, r) = size; val tile = min((sw - 2 * side) / c, (sh - top - HUD) / r); val n = ceil(150 / tile).toInt()
+        measure(true); if (strip > 0) return 0 to 0; val (c, r) = size; val tile = min((sw - 2 * side) / c, (sh - top - HUD) / r); val n = ceil(150 / tile).toInt() - 1
         return n.coerceIn(1, (c shr 1) - 3) to n.coerceIn(1, (r * .4f).toInt())
     }
     /** The field that suits this screen. Also closes the corners under the buttons, for the map about to start. */
@@ -209,8 +209,8 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     private fun swapSides() = store.swap
     private val tile get() = fw / world.w * T
     private val closed get() = strip == 0f && world.cornerC > 0
-    private val padR get() = if (strip > 0) min(86f, strip * .43f) else if (closed) min(78f, min(world.cornerC, world.cornerR) * tile / 2 - 3) else 78f
-    private fun home(): FloatArray { val m = 24f + side; val cx = world.cornerC * tile / 2; val y = if (strip > 0) strip / 2 else if (closed) fy + world.cornerR * tile / 2 else m + padR; val near = if (closed) fx + cx else m + padR; val far = if (closed) fx + fw - cx else sw - m - 60; return if (swapSides()) floatArrayOf(sw - near, y, m + 60, y) else floatArrayOf(near, y, far, y) }
+    private val padR get() = if (strip > 0) min(86f, strip * .43f) else if (closed) min(78f, (min(world.cornerC, world.cornerR) + 1) * tile / 2 - 3) else 78f
+    private fun home(): FloatArray { val m = 24f + side; val cx = min(90f, (world.cornerC + 1) * tile / 2); val y = if (strip > 0) strip / 2 else if (closed) fy + min(90f, (world.cornerR + 1) * tile / 2) else m + padR; val near = if (closed) fx + cx else m + padR; val far = if (closed) fx + fw - cx else sw - m - 60; return if (swapSides()) floatArrayOf(sw - near, y, m + 60, y) else floatArrayOf(near, y, far, y) }
     private val touch = object : InputAdapter() {
         override fun touchDown(x: Int, y: Int, p: Int, b: Int): Boolean {
             if (mode == Mode.INTRO) { skipIntro(); return true }
@@ -305,12 +305,18 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         batch.projectionMatrix.setToOrtho2D(0f, 0f, sw, sh); batch.begin(); batch.setColor(.82f, .8f, .78f, 1f); val t = art.tex("plate_dark"); batch.draw(t, 0f, 0f, sw, sh, 0f, 0f, sw / 128, sh / 128)
         val w = art["white"]; batch.setColor(0f, 0f, 0f, .75f); batch.draw(w, fx - 4, fy - 4, fw + 8, fh + 8); batch.color = Color.WHITE; batch.end()
     }
+    private val fade = floatArrayOf(1f, 1f)
+    /** Fades the pad (0) or the fire button (1) while your tank is close to it, when the buttons lie over the field. */
+    private fun faded(i: Int, x: Float, y: Float, r: Float): Float {
+        val t = world.hero; val near = strip == 0f && mode == Mode.PLAY && t != null && hypot(fx + t.x * fw / world.w - x, fy + fh - t.y * fh / world.h - y) < r + tile * 1.1f
+        fade[i] += ((if (near) .45f else 1f) - fade[i]) * min(1f, Gdx.graphics.deltaTime * 9); return fade[i]
+    }
     private fun controls() {
-        val h = home(); val live = mode == Mode.PLAY; val a = if (strip > 0) 1f else .72f; val r = padR; val (x, y) = shownPad(); val fire = min(1f, (if (closed) padR * 2 - 4 else 130f) / 130f)
+        val h = home(); val live = mode == Mode.PLAY; val full = if (strip > 0) 1f else .72f; val r = padR; val (x, y) = shownPad(); var a = full * faded(0, x, y, r); val fire = min(1f, (if (closed) padR * 2 - 4 else 130f) / 130f)
         batch.projectionMatrix.setToOrtho2D(0f, 0f, sw, sh); batch.begin(); batch.setColor(1f, 1f, 1f, a); batch.pic(art["pad_base"], x, y, r * 2)
         for (d in 0..3) { val on = live && world.dir == d; val c = if (on) INK else DIM; batch.setColor(c.r, c.g, c.b, (if (on) 1f else .5f) * a); batch.pic(art["sym_arrow"], x + DX[d] * r * .74f, y - DY[d] * r * .74f, r * .27f, -90f * d) }
         batch.setColor(1f, 1f, 1f, a); batch.pic(art["pad_knob"], x + knobX, y + knobY, r * .92f)
-        val on = world.fire; val z = (if (on) 112f else 120f) * fire; batch.setColor(.08f, .07f, .06f, .8f * a); batch.pic(art["disc"], h[2], h[3] - 3, 130f * fire); val v = if (on) .78f else 1f; batch.setColor(v, v, v, a); batch.pic(art["fire_btn"], h[2], h[3] + if (on) -2 else 2, z)
+        a = full * faded(1, h[2], h[3], 65f * fire); val on = world.fire; val z = (if (on) 112f else 120f) * fire; batch.setColor(.08f, .07f, .06f, .8f * a); batch.pic(art["disc"], h[2], h[3] - 3, 130f * fire); val v = if (on) .78f else 1f; batch.setColor(v, v, v, a); batch.pic(art["fire_btn"], h[2], h[3] + if (on) -2 else 2, z)
         val f = art.font("stencil", 25); f.setColor(1f, .95f, .88f, a); f.draw(batch, "FIRE", h[2] - 60, h[3] + 11, 120f, Align.center, false); batch.color = Color.WHITE; batch.end()
     }
 

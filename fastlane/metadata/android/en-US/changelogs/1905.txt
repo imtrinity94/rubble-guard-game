@@ -1,1 +1,2 @@
 Fixed: on square and wide screens, stage 10 could shut your tank in at the bottom. Every stage now has a way to all enemy gates.
+More room to drive near the on-screen buttons, and a button fades while your tank is close to it.
