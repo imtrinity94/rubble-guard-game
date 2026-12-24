@@ -38,7 +38,7 @@ class BattleView(private val art: Art) {
     private val white by lazy { art["white"] }
     private val H get() = world.h.toFloat()
     private val W get() = world.w.toFloat()
-    private val snow = Array(90) { floatArrayOf(Random.nextFloat(), Random.nextFloat(), rnd(.5f, 1.4f), rnd(0f, 6f)) }
+    private val snow = Array(45) { floatArrayOf(Random.nextFloat(), Random.nextFloat(), rnd(.5f, 1.4f), rnd(0f, 6f)) }
     var holiday = false
     /** For the opening scene: how lit the yard is (0 to 1, below 0 for the battle's own light), and floodlights as x, y, size, strength. */
     var dawn = -1f; val floods = ArrayList<FloatArray>()
@@ -230,9 +230,14 @@ class BattleView(private val art: Art) {
             for (q2 in g.strikes) { val m = g.missileAt(q2, q2.life.toFloat()); val n = g.missileAt(q2, max(0f, q2.life - 2f)); batch.setColor(0f, 0f, 0f, .35f); put("rocket", m[3] + 6, m[4] + 8, 46f, kotlin.math.atan2(-(n[1] - m[1]), n[0] - m[0]) * 57.2958f - 90); batch.setColor(Color.WHITE); put("rocket", m[0], m[1], 46 * m[2], kotlin.math.atan2(-(n[1] - m[1]), n[0] - m[0]) * 57.2958f - 90) }
             g.plane?.let { p -> val k = p.t / p.max.toFloat(); val px = if (p.dir > 0) -120 + (W + 240) * k else W + 120 - (W + 240) * k; val n = if (p.foe) "jet_foe" else "jet"; val r = if (p.dir > 0) -90f else 90f; batch.setColor(0f, 0f, 0f, .3f); put(n, px + 44, p.y + 64, 190f, r); for (o in intArrayOf(-7, 7)) { ink(Color.WHITE, .22f); batch.draw(white, if (p.dir > 0) px - 260 else px + 60, H - p.y + o, 200f, 3f) }; ink(Color.WHITE, 1f); put(n, px, p.y, 210f, r) }
             if (g.weather == "rain") { ink(RAINC, .3f); for (n in 0 until 120) { val v = 1.1f + (n % 7) * .1f; val px = ((n * 97.3f - time * 90) % W + W) % W; val py = (n * 61.7f + time * 900 * v) % (H + 40) - 20; batch.draw(white, px, H - py, 0f, 0f, 1.5f, 26 * v, 1f, 1f, -8f) } }
-            if (holiday) { ink(Color.WHITE, .85f); for (f in snow) { f[1] = (f[1] + f[2] * dt * .09f) % 1; put("disc", ((f[0] + sin(time + f[3]) * .01f) % 1 + 1) % 1 * W, f[1] * H, 3 + f[2] * 4) } }
+            val fall = flurry(); if (fall > 0) { ink(Color.WHITE, .8f * fall); for (f in snow) { f[1] = (f[1] + f[2] * dt * .09f) % 1; put("disc", ((f[0] + sin(time + f[3]) * .01f) % 1 + 1) % 1 * W, f[1] * H, 3 + f[2] * 4) } }
         }
         lights(); compose(x, y, w, h)
+    }
+    /** How hard it snows, 0 to 1: over the holidays only, a short flurry now and then, and never on maps with rain or sandstorms. */
+    private fun flurry(): Float {
+        if (!holiday || world.weather.isNotEmpty()) return 0f
+        val t = time % 160 - 45; return if (t < 0 || t > 14) 0f else min(1f, min(t, 14 - t) / 2.5f)
     }
     private fun fort(f: Fortress) {
         batch.setColor(0f, 0f, 0f, .5f); put("fortress", f.x + 14, f.y + 18, 192f, 180f); ink(Color.WHITE, 1f); put("fortress", f.x, f.y, 192f, 180f); if (f.flash > 0) flash("fortress", f.x, f.y, 192f, 180f)

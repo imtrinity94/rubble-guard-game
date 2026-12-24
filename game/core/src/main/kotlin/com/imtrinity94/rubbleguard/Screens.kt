@@ -77,7 +77,6 @@ class Screens(private val g: RubbleGuard) {
     fun title() {
         redo = ::title
         base {
-            val logo = Table().apply { val big = if (wide) 66 else min(84, (sw / 5.1f).toInt()); add(ui.title("RUBBLE", big)).left().row(); add(ui.title("GUARD", big, BRICK_RED)).left().padTop(-big * .3f).row(); add(ui.text("Hold the yard. Protect the relay.", 17, SOFT, shadow = true)).left().padTop(2f) }
             val b = g.battle
             val menu = Table().apply {
                 defaults().growX().padTop(9f)
@@ -86,11 +85,12 @@ class Screens(private val g: RubbleGuard) {
                 add(Table().apply { defaults().growX().uniformX().height(52f); add(ui.button("Garage", icon = "sym_medal") { garage() }).padRight(9f); add(ui.button("Record", icon = "sym_star") { record() }) }).row()
                 add(Table().apply { defaults().growX().uniformX().height(52f); add(ui.button("Guide", icon = "sym_info") { guide() }).padRight(9f); add(ui.button("Settings") { settings() }) })
             }
-            if (wide) { add(logo).expand().bottom().left().padBottom(10f); add(menu).width(min(360f, sw * .42f)).expandY().bottom() }
-            else { add(logo).expand().top().let { if (sw > 520) it.center().top() else it.left() }.padTop(sh * .05f).row(); add(menu).width(min(sw - 2 * g.side - 40, 460f)).bottom() }
-            ui.enter(logo, from = 24f); ui.enter(*menu.children.toArray(Actor::class.java), wait = .08f)
+            // the name itself is the brick wall of the opening scene, behind the menu
+            if (g.menuBeside) add(menu).width(min(360f, sw * .42f)).expand().right() else add(menu).width(min(sw - 2 * g.side - 40, 460f)).expand().bottom()
+            ui.enter(*menu.children.toArray(Actor::class.java), wait = .08f)
         }
     }
+    private fun goldPaint() { if (s.eggGold == 0) { s.eggGold = 1; g.save(); toast("Golden paint unlocked in the Garage") } else toast("You already found this one") }
     private fun where(b: World): String { val n = if (b.endIn > 0 && b.won) b.stage + 1 else b.stage; return when { b.daily != 0 -> "Daily challenge"; b.horde -> "${b.modeName}, wave $n"; b.angelMode -> "Angel mode, map $n"; else -> "Map $n: ${STORY[(n - 1) % STORY.size].first}" } + "  ·  ${"%,d".format(b.score)}" }
 
     private fun story(then: (() -> Unit)?) {
@@ -170,7 +170,7 @@ class Screens(private val g: RubbleGuard) {
         row("Vibration", "When you fire, turn and get hit.", s.haptics) { s.haptics = !s.haptics }; row("Left-handed controls", "Puts the Fire button on the left.", s.swap) { s.swap = !s.swap }
         if (s.eggGold > 0 || s.newsreel) row("Newsreel mode", "Old film look.", s.newsreel) { s.newsreel = !s.newsreel; g.look() }
         add(ui.button("Read the story again") { story(null) }).height(52f).padTop(8f).row()
-        var taps = 0; add(ui.text("Rubble Guard for Android, by imtrinity94", 14, DIM, align = Align.center).apply { touchable = Touchable.enabled; addListener(object : ClickListener() { override fun clicked(e: InputEvent?, x: Float, y: Float) { if (++taps == 5) { taps = 0; if (s.eggGold == 0) { s.eggGold = 1; g.save(); toast("Golden paint unlocked in the Garage") } else toast("You already found this one") } } }) }).padTop(18f).height(40f)
+        var taps = 0; add(ui.text("Rubble Guard for Android, by imtrinity94", 14, DIM, align = Align.center).apply { touchable = Touchable.enabled; addListener(object : ClickListener() { override fun clicked(e: InputEvent?, x: Float, y: Float) { if (++taps == 5) { taps = 0; goldPaint() } } }) }).padTop(18f).height(40f)
     }
 
     /* ---- guide ---- */

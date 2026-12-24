@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.Align
 import com.badlogic.gdx.utils.viewport.ScreenViewport
 import java.util.Calendar
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -50,13 +51,22 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     private var fx = 0f; private var fy = 0f; private var fw = 0f; private var fh = 0f; var strip = 0f; private set
     val tallScreen get() = sh / sw > 1.12f
     private fun wantSize(): Pair<Int, Int> {
-        measure(); val a = sw - 2 * side; val b = sh - top - HUD - strip; val r: Int; var c = 13
+        measure(true); val a = sw - 2 * side; val b = sh - top - HUD - strip; val r: Int; var c = 13
         if (a <= b * 1.02f) r = (b / (a / 13)).roundToInt().coerceIn(11, 23) else { r = if (b < 520) 11 else 13; c = (2 * ((a / (b / r) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) }
         return c to r
     }
-    private fun measure() {
+    /** On tall screens the buttons have a panel below the field. On the others they lie over its lower corners, and those are closed to tanks. */
+    private fun wantCorner(size: Pair<Int, Int>): Pair<Int, Int> {
+        measure(true); if (strip > 0) return 0 to 0; val (c, r) = size; val tile = min((sw - 2 * side) / c, (sh - top - HUD) / r); val n = ceil(150 / tile).toInt()
+        return n.coerceIn(1, (c shr 1) - 3) to n.coerceIn(1, (r * .4f).toInt())
+    }
+    /** The field that suits this screen. Also closes the corners under the buttons, for the map about to start. */
+    private fun World.fit() = wantSize().also { val (c, r) = wantCorner(it); cornerC = c; cornerR = r }
+    private fun World.fits() = wantSize().let { it == cols to rows && wantCorner(it) == cornerC to cornerR }
+    /** With a controller connected there are no buttons, so the field can use the whole screen. [buttons] measures as if they were there. */
+    private fun measure(buttons: Boolean = !padOn) {
         top = Gdx.graphics.safeInsetTop / dp; side = max(Gdx.graphics.safeInsetLeft, Gdx.graphics.safeInsetRight) / dp
-        strip = if (tallScreen && !padOn) (sh * .22f).coerceIn(172f, 216f) else 0f
+        strip = if (buttons && sh > sw * 1.2f) (sh * .22f).coerceIn(172f, 216f) else 0f
     }
     private fun place() {
         measure(); val a = sw - 2 * side; val b = if (mode == Mode.TITLE || mode == Mode.INTRO) sh else sh - top - HUD - strip
@@ -78,11 +88,21 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         val d = Calendar.getInstance(); val m = d.get(Calendar.MONTH); val day = d.get(Calendar.DAY_OF_MONTH); view.holiday = m == 11 && day >= 24 || m == 0 && day <= 1
         if (platform.refit) {
             val b = battle
-            if (refitPlaying() && b != null) { val again = b.cols to b.rows != wantSize() && !b.won; carryOn(quiet = true); screens.openDoors("Screen changed", if (again) (if (b.horde) "This wave starts again" else "The map starts again") else "Your battle continues"); return }
+            if (refitPlaying() && b != null) { val again = !b.fits() && !b.won; carryOn(quiet = true); screens.openDoors("Screen changed", if (again) (if (b.horde) "This wave starts again" else "The map starts again") else "Your battle continues"); return }
             toTitle(); screens.openDoors("Rubble Guard", ""); return
         }
-        mode = Mode.INTRO; val c = 13; val r = (13 * sh / sw).roundToInt().coerceIn(11, 26); val wideCols = if (sw > sh) (2 * ((sw / (sh / 11) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) else c
-        intro = Intro(view, wideCols, if (sw > sh) 11 else r) { play(it) }; world = intro!!.world; place()
+        mode = Mode.INTRO; opening()
+    }
+    /** The menu goes below the name where there is height for it, and beside it on low, wide screens. */
+    val menuBeside get() = sh < 620 && sw > sh
+    /** Sets up the opening scene, with the name in the part of the screen the menu leaves free. */
+    private fun opening() {
+        val rows: Int; val cols: Int
+        if (sw > sh) { rows = 11; cols = (2 * ((sw / (sh / 11) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) } else { cols = 13; rows = (13 * sh / sw).roundToInt().coerceIn(11, 26) }
+        val cell = max(sw / cols, sh / rows) / 4; val cutX = (cols * 4 - sw / cell) / 2; val cutY = (rows * 4 - sh / cell) / 2; val free = if (menuBeside) sh else sh - MENU
+        val mid = if (menuBeside) cutX + (sw - min(360f, sw * .42f) - side - 20) / cell / 2 else cols * 2f
+        val high = if (menuBeside) 21 else 25; val top = cutY + max((top / cell) + 1.5f, (free / cell - high) / 2)
+        intro = Intro(view, cols, rows, Spot(mid.roundToInt(), top.roundToInt())) { play(it) }; world = intro!!.world; view.dawn = 0f; place()
     }
     private fun refitPlaying() = Gdx.app.getPreferences("refit").let { p -> val on = p.getBoolean("playing", false); p.putBoolean("playing", false); p.flush(); on }
     /** Called just before the app restarts for a new screen size. */
@@ -93,22 +113,22 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     fun save() = platform.saveProgress(store.toJson())
 
     /* ---- battles ---- */
-    private fun begin(w: World) { world = w; w.show = this; w.ups = store.ups; view.attach(w); w.dir = -1; w.fire = false; place(); screens.hudShown = -1; view.dawn = if (w.demo) .2f else -1f }
-    fun toTitle() { mode = Mode.TITLE; stopLoops(); begin(World().apply { demo = true; lives = 99; startStage((1..3).random(), if (sw > sh) (2 * ((sw / (sh / 13) - 1) / 2).roundToInt() + 1).coerceIn(13, 27) to 13 else 13 to (13 * sh / sw).roundToInt().coerceIn(11, 23)) }); platform.awake(false); screens.title() }
+    private fun begin(w: World) { world = w; w.show = this; w.ups = store.ups; view.attach(w); w.dir = -1; w.fire = false; intro = null; view.floods.clear(); place(); screens.hudShown = -1; view.dawn = -1f }
+    fun toTitle() { mode = Mode.TITLE; stopLoops(); if (intro == null) opening() else place(); intro?.finish(); platform.awake(false); screens.title() }
     private fun start(name: String, line: String, go: () -> Unit) = screens.doors(name, line) { mode = Mode.PLAY; go(); platform.awake(true); screens.battle(); keepBattle() }
     fun launch(kind: Battle, map: Int) {
         logAbandoned(); val w = World(); w.diffKey = store.diff; w.ups = store.ups; w.angelMode = kind == Battle.ANGEL; w.extreme = kind == Battle.EXTREME; w.god = kind == Battle.GOD || w.extreme; w.horde = kind == Battle.HORDE || w.god
         val s = STORY[(map - 1) % STORY.size]; val (a, b) = if (kind == Battle.MAPS || kind == Battle.ANGEL) "Map $map: ${s.first}" to s.second else kind.title to if (kind == Battle.DAILY) "The same battle for everyone today." else if (kind == Battle.EXTREME) "Everything they have is coming." else if (kind == Battle.GOD) "Drive it like you stole it." else "Hold as long as you can."
-        start(a, b) { mode = Mode.PLAY; if (kind == Battle.DAILY) w.startDaily(wantSize()) else w.fresh(if (w.horde) 1 else map, wantSize()); begin(w) }
+        start(a, b) { mode = Mode.PLAY; if (kind == Battle.DAILY) w.startDaily(w.fit()) else w.fresh(if (w.horde) 1 else map, w.fit()); begin(w) }
     }
     private fun logAbandoned() { battle?.let { if (it.score > 0) store.log(LogEntry(System.currentTimeMillis(), it.modeName, it.stage, it.score, 0, if (it.daily != 0) "medium" else it.diffKey, if (it.cheated) 1 else 0)) }; dropBattle() }
     fun dropBattle() { battle = null; platform.saveBattle(null) }
-    fun nextMap() { val w = world; val n = w.stage + 1; val s = STORY[(n - 1) % STORY.size]; start("Map $n: ${s.first}", s.second) { w.startStage(n, wantSize()); begin(w) } }
+    fun nextMap() { val w = world; val n = w.stage + 1; val s = STORY[(n - 1) % STORY.size]; start("Map $n: ${s.first}", s.second) { w.startStage(n, w.fit()); begin(w) } }
     fun again() { val w = world; if (w.daily != 0) launch(Battle.DAILY, 1) else launch(if (w.extreme) Battle.EXTREME else if (w.god) Battle.GOD else if (w.horde) Battle.HORDE else if (w.angelMode) Battle.ANGEL else Battle.MAPS, w.stage) }
     /** Goes on with the saved battle. If the screen has another shape now, its map starts again in the new layout. */
     fun carryOn(quiet: Boolean = false) {
         val w = battle ?: return; val go = {
-            mode = Mode.PLAY; w.show = this; if (w.endIn > 0 && w.won) w.startStage(w.stage + 1, wantSize()) else if (wantSize() != w.cols to w.rows) w.restart(wantSize())
+            mode = Mode.PLAY; w.show = this; if (w.endIn > 0 && w.won) w.startStage(w.stage + 1, w.fit()) else if (!w.fits()) w.restart(w.fit())
             begin(w); platform.awake(true); screens.battle(); screens.countdown()
         }
         if (quiet) go() else screens.doors(if (w.horde || w.daily != 0) w.modeName else "Map ${w.stage}", "Back to the fight", go)
@@ -187,8 +207,10 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     private var thumb = -1; private var trigger = -1; private var padX = 0f; private var padY = 0f; private var knobX = 0f; private var knobY = 0f; var padOn = false; private set
     private val typed = ArrayList<Int>(); private var typedAt = 0
     private fun swapSides() = store.swap
-    private val padR get() = if (strip > 0) min(86f, strip * .43f) else 78f
-    private fun home(): FloatArray { val m = 24f + side; val y = if (strip > 0) strip / 2 else m + padR; val near = m + padR; val far = sw - m - 60; return if (swapSides()) floatArrayOf(sw - near, y, m + 60, y) else floatArrayOf(near, y, far, y) }
+    private val tile get() = fw / world.w * T
+    private val closed get() = strip == 0f && world.cornerC > 0
+    private val padR get() = if (strip > 0) min(86f, strip * .43f) else if (closed) min(78f, min(world.cornerC, world.cornerR) * tile / 2 - 3) else 78f
+    private fun home(): FloatArray { val m = 24f + side; val cx = world.cornerC * tile / 2; val y = if (strip > 0) strip / 2 else if (closed) fy + world.cornerR * tile / 2 else m + padR; val near = if (closed) fx + cx else m + padR; val far = if (closed) fx + fw - cx else sw - m - 60; return if (swapSides()) floatArrayOf(sw - near, y, m + 60, y) else floatArrayOf(near, y, far, y) }
     private val touch = object : InputAdapter() {
         override fun touchDown(x: Int, y: Int, p: Int, b: Int): Boolean {
             if (mode == Mode.INTRO) { skipIntro(); return true }
@@ -201,6 +223,11 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         override fun touchDragged(x: Int, y: Int, p: Int): Boolean { if (p == thumb && mode == Mode.PLAY) steer(x / dp, sh - y / dp); return p == thumb }
         override fun touchUp(x: Int, y: Int, p: Int, b: Int): Boolean { if (p == thumb) { thumb = -1; world.dir = -1; knobX = 0f; knobY = 0f }; if (p == trigger) { trigger = -1; world.fire = false }; return false }
         override fun touchCancelled(x: Int, y: Int, p: Int, b: Int) = touchUp(x, y, p, b)
+    }
+    /** Where the pad is drawn: under the thumb, but never on the battlefield. */
+    private fun shownPad(): FloatArray {
+        val h = home(); if (thumb < 0) return h
+        return if (strip > 0) floatArrayOf(padX.coerceIn(padR, sw - padR), h[1]) else if (closed) h else floatArrayOf(padX, padY)
     }
     private fun steer(u: Float, v: Float) {
         var dx = u - padX; var dy = v - padY; val r = hypot(dx, dy); val m = padR * .55f
@@ -243,7 +270,7 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         else { if (d != padDir && d >= 0) screens.move(d); if (newFire) screens.press() else if (newStart) screens.main() }
         padDir = d; padFire = fire; padStart = start
     }
-    private fun skipIntro() { val i = intro ?: return; i.end(); intro = null; toTitle() }
+    private fun skipIntro() = toTitle()
 
     /* ---- every frame ---- */
     override fun render() {
@@ -261,7 +288,7 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     private fun tick() {
         when (mode) {
             Mode.INTRO -> { val i = intro ?: return; i.step(); if (i.done) skipIntro() }
-            Mode.TITLE -> { world.step(); view.step() }
+            Mode.TITLE -> intro?.step()
             Mode.PLAY -> if (screens.count <= 0 && !screens.closed) { world.step(); view.step(); if (world.t % 900 == 1) keepBattle() }
             Mode.CLEAR, Mode.OVER -> view.step()
             else -> Unit
@@ -279,11 +306,11 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
         val w = art["white"]; batch.setColor(0f, 0f, 0f, .75f); batch.draw(w, fx - 4, fy - 4, fw + 8, fh + 8); batch.color = Color.WHITE; batch.end()
     }
     private fun controls() {
-        val h = home(); val live = mode == Mode.PLAY; val a = if (strip > 0) 1f else .62f; val r = padR; val x = if (thumb >= 0) padX else h[0]; val y = if (thumb >= 0) padY else h[1]
+        val h = home(); val live = mode == Mode.PLAY; val a = if (strip > 0) 1f else .72f; val r = padR; val (x, y) = shownPad(); val fire = min(1f, (if (closed) padR * 2 - 4 else 130f) / 130f)
         batch.projectionMatrix.setToOrtho2D(0f, 0f, sw, sh); batch.begin(); batch.setColor(1f, 1f, 1f, a); batch.pic(art["pad_base"], x, y, r * 2)
         for (d in 0..3) { val on = live && world.dir == d; val c = if (on) INK else DIM; batch.setColor(c.r, c.g, c.b, (if (on) 1f else .5f) * a); batch.pic(art["sym_arrow"], x + DX[d] * r * .74f, y - DY[d] * r * .74f, r * .27f, -90f * d) }
         batch.setColor(1f, 1f, 1f, a); batch.pic(art["pad_knob"], x + knobX, y + knobY, r * .92f)
-        val on = world.fire; val z = if (on) 112f else 120f; batch.setColor(.08f, .07f, .06f, .8f * a); batch.pic(art["disc"], h[2], h[3] - 3, 130f); val v = if (on) .78f else 1f; batch.setColor(v, v, v, a); batch.pic(art["fire_btn"], h[2], h[3] + if (on) -2 else 2, z)
+        val on = world.fire; val z = (if (on) 112f else 120f) * fire; batch.setColor(.08f, .07f, .06f, .8f * a); batch.pic(art["disc"], h[2], h[3] - 3, 130f * fire); val v = if (on) .78f else 1f; batch.setColor(v, v, v, a); batch.pic(art["fire_btn"], h[2], h[3] + if (on) -2 else 2, z)
         val f = art.font("stencil", 25); f.setColor(1f, .95f, .88f, a); f.draw(batch, "FIRE", h[2] - 60, h[3] + 11, 120f, Align.center, false); batch.color = Color.WHITE; batch.end()
     }
 
@@ -291,5 +318,5 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     override fun pause() { if (ready) { pauseGame(); save(); stopLoops() } }
     override fun resume() { if (ready) view.repaint() }
     override fun dispose() { if (ready) { stopLoops(); view.dispose() }; stage.dispose(); batch.dispose(); shapes.dispose(); art.dispose() }
-    companion object { const val HUD = 52f; private val PITCHED = setOf("shot", "shotfoe", "brick", "steel", "boom") }
+    companion object { const val HUD = 52f; /** Height the main menu takes at the bottom. */ private const val MENU = 320f; private val PITCHED = setOf("shot", "shotfoe", "brick", "steel", "boom") }
 }

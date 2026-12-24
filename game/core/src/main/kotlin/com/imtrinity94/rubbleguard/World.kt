@@ -75,6 +75,9 @@ data class Entry(val score: Int, val lives: Int, val level: Int, val fast: Boole
 @Serializable
 class World {
     var cols = 13; var rows = 15
+    /** Tiles closed off in both lower corners, across and up, because the on-screen buttons lie over them. Set before a map starts. */
+    var cornerC = 0; var cornerR = 0
+    fun inCorner(c: Int, r: Int) = r >= rows - cornerR && (c < cornerC || c >= cols - cornerC)
     val mid get() = cols shr 1
     val w get() = cols * T
     val h get() = rows * T
@@ -159,6 +162,7 @@ class World {
             var k = row[if (d < 7) 6 - d else (d - 7) % 7]
             if ((c > mid) != (d > 6)) k = when (k) { '[' -> ']'; ']' -> '['; else -> k }
             val x = c * T; val y = r * T
+            if (inCorner(c, r)) { fill(x, y, T, T, CORNER); continue }
             if (r == 0 && c in open || r == rows - 1 && (c == mid - 2 || c == mid)) continue
             when (k) {
                 '#' -> fill(x, y, T, T, BRICK); 'S' -> fill(x, y, T, T, STEEL); '~' -> fill(x, y, T, T, WATER); '-' -> fill(x, y, T, 32, BRICK)
@@ -368,7 +372,7 @@ class World {
     private fun addDrop() {
         repeat(80) {
             val x = Random.nextInt(cols) * T + 32f; val y = (1 + Random.nextInt(rows - 2)) * T + 32f
-            for (a in -1..1) for (b in -1..1) { val v = under(x + a * 20, y + b * 20); if (v == WATER || v == STEEL || v == STONE || v == TITAN || v == BASE) return@repeat }
+            for (a in -1..1) for (b in -1..1) { val v = under(x + a * 20, y + b * 20); if (v == WATER || v == STEEL || v == STONE || v == TITAN || v == BASE || v == CORNER) return@repeat }
             val wet = grid.any { it.toInt() == WATER }
             drop = Drop(if (chance(.02f)) "extreme" else if (god && chance(.4f)) "upgrade" else DROPS.filter { it != "hover" || wet }.random(), x, y); return
         }
@@ -484,7 +488,7 @@ class World {
     /** Distance in tiles from the base, around steel and water, straight through brick. */
     fun baseRoute(): ShortArray {
         val d = ShortArray(cols * rows) { -1 }; val q = mutableListOf(mid to rows - 2, mid - 1 to rows - 1, mid + 1 to rows - 1)
-        fun shut(c: Int, r: Int): Boolean { for (j in 0..3) for (i in 0..3) { val v = at(c * 4 + i, r * 4 + j); if ((v == STEEL || v == WATER) && !inRing(c * 4 + i, r * 4 + j)) return true }; return false }
+        fun shut(c: Int, r: Int): Boolean { for (j in 0..3) for (i in 0..3) { val v = at(c * 4 + i, r * 4 + j); if ((v == STEEL || v == WATER || v == CORNER) && !inRing(c * 4 + i, r * 4 + j)) return true }; return false }
         for ((c, r) in q) d[r * cols + c] = 0
         var n = 0
         while (n < q.size) { val (c, r) = q[n++]; for (k in 0..3) { val a = c + DX[k]; val b = r + DY[k]; if (a < 0 || b < 0 || a >= cols || b >= rows || d[b * cols + a] >= 0 || a == mid && b == rows - 1 || shut(a, b)) continue; d[b * cols + a] = (d[r * cols + c] + 1).toShort(); q += a to b } }

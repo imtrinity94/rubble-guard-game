@@ -11,6 +11,8 @@ const val STONE = 4
 const val BASE = 5
 const val TITAN = 6
 const val BRIDGE = 7
+/** Ground under the on-screen buttons: it looks like the rest of the yard, but tanks can't enter and nothing appears there. Shells fly over it. */
+const val CORNER = 8
 const val TITAN_TIME = 3000
 const val MONSTER_HP = 6
 const val FAST = 3.6f

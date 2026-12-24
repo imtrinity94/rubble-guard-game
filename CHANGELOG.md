@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.4 - 2026-12-24
+- On square and wide screens, the two corners under the on-screen buttons are closed off, so no tank, supply drop or prisoner ends up under your thumbs. Tall screens keep the buttons below the battlefield.
+- Snow is now a short, light flurry now and then over the holidays. It never falls on maps with rain or sandstorms.
+- The brick RUBBLE GUARD from the opening scene stays on as the main screen, with the tank and the floodlights.
+
 ## 0.19.3 - 2026-12-23
 - Extreme mode has its own place under Choose a battle: the four-gun tank and a platinum base from the start, with its own best score. The rare supply drop is still there.
 
