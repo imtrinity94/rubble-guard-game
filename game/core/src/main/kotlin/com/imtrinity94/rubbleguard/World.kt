@@ -77,6 +77,8 @@ class World {
     var cols = 13; var rows = 15
     /** Tiles closed off in both lower corners, across and up, because the on-screen buttons lie over them. Set before a map starts. */
     var cornerC = 0; var cornerR = 0
+    /** 1 when the map was checked for a way round the closed corners. Battles saved by 0.19.4 have 0 and can be shut in. */
+    var wayOut = 0
     fun inCorner(c: Int, r: Int) = r >= rows - cornerR && (c < cornerC || c >= cols - cornerC)
     val mid get() = cols shr 1
     val w get() = cols * T
@@ -162,7 +164,6 @@ class World {
             var k = row[if (d < 7) 6 - d else (d - 7) % 7]
             if ((c > mid) != (d > 6)) k = when (k) { '[' -> ']'; ']' -> '['; else -> k }
             val x = c * T; val y = r * T
-            if (inCorner(c, r)) { fill(x, y, T, T, CORNER); continue }
             if (r == 0 && c in open || r == rows - 1 && (c == mid - 2 || c == mid)) continue
             when (k) {
                 '#' -> fill(x, y, T, T, BRICK); 'S' -> fill(x, y, T, T, STEEL); '~' -> fill(x, y, T, T, WATER); '-' -> fill(x, y, T, 32, BRICK)
@@ -170,8 +171,47 @@ class World {
             }
         }
         trees = wood
-        fill(bx, by, T, T, BASE); ringWalls(if (titan > 0) TITAN else if (horde) STONE else BRICK); terrain(n)
+        fill(bx, by, T, T, BASE); ringWalls(if (titan > 0) TITAN else if (horde) STONE else BRICK); closeCorners(open); terrain(n)
         ring0 = ringCount(); startCount = queue.size; show.changed()
+    }
+
+    /** Whether a tank can never get through this tile with the first gun: steel, water, a closed corner, the relay or its walls. Bridges only count as a way with [bridges], because they can break. */
+    private fun shutTile(c: Int, r: Int, bridges: Boolean = false): Boolean { for (j in r * 4..r * 4 + 3) for (i in c * 4..c * 4 + 3) if (at(i, j).let { it == STEEL || it == WATER || it == BRIDGE && !bridges || it == CORNER || it == BASE } || inRing(i, j)) return true; return false }
+    /** The tiles your tank can get to from where it starts, shooting only brick. */
+    fun reach(bridges: Boolean = false): BooleanArray {
+        val seen = BooleanArray(cols * rows); val todo = ArrayDeque(listOf(mid - 2 to rows - 1)); seen[(rows - 1) * cols + mid - 2] = true
+        while (todo.isNotEmpty()) { val (c, r) = todo.removeLast(); for (k in 0..3) { val a = c + DX[k]; val b = r + DY[k]; if (a in 0 until cols && b in 0 until rows && !seen[b * cols + a] && !shutTile(a, b, bridges)) { seen[b * cols + a] = true; todo += a to b } } }
+        return seen
+    }
+    /** How many steel or water tiles were opened to keep every place reachable. */
+    @Transient var opened = 0
+    /** Closes the corners under the buttons, then opens steel or water where that cut off a place you could reach before, or where only bridges led to a [gates] column. */
+    private fun closeCorners(gates: List<Int>) {
+        opened = 0; wayOut = 1; val doors = BooleanArray(cols * rows); for (c in gates) doors[c] = true
+        openWays(doors); if (cornerC == 0) return
+        val before = reach(); for (r in 0 until rows) for (c in 0 until cols) if (inCorner(c, r)) fill(c * T, r * T, T, T, CORNER)
+        trees = trees.filter { !inCorner(it % 100, it / 100) }; openWays(before)
+    }
+    /** Opens steel or water, as little as possible, until your tank can get to every tile of [before]. */
+    private fun openWays(before: BooleanArray) {
+        while (true) {
+            val now = reach(); if (before.indices.none { before[it] && !now[it] && !inCorner(it % cols, it / cols) }) return
+            // the cheapest way from where you can go to a place that was cut off
+            val cost = IntArray(cols * rows) { Int.MAX_VALUE }; val from = IntArray(cols * rows) { -1 }; val todo = mutableListOf<Int>()
+            for (i in now.indices) if (now[i]) { cost[i] = 0; todo += i }
+            var goal = -1
+            while (todo.isNotEmpty()) {
+                val n = todo.minByOrNull { cost[it] }!!; todo.remove(n); if (before[n] && !now[n] && !inCorner(n % cols, n / cols)) { goal = n; break }
+                for (k in 0..3) {
+                    val a = n % cols + DX[k]; val b = n / cols + DY[k]; if (a !in 0 until cols || b !in 0 until rows || inCorner(a, b)) continue
+                    if ((0..15).any { inRing(a * 4 + it % 4, b * 4 + it / 4) }) continue
+                    val m = b * cols + a; val v = cost[n] + 1 + if (shutTile(a, b)) (if (at(a * 4 + 1, b * 4 + 1) == WATER) 30 else 20) else 0
+                    if (v < cost[m]) { cost[m] = v; from[m] = n; if (m !in todo) todo += m }
+                }
+            }
+            if (goal < 0) return
+            var n = goal; while (n >= 0 && !now[n]) { if (shutTile(n % cols, n / cols)) { fill(n % cols * T, n / cols * T, T, T, 0); opened++ }; n = from[n] }
+        }
     }
 
     private fun terrain(n: Int) {
@@ -199,7 +239,7 @@ class World {
         }
         // prisoner sheds: two per map in the map-based modes
         if (mapsMode) {
-            val top = open.filter { (c, r) -> r < rows - 4 && floor[r * cols + c].toInt() == 0 }
+            val ways = reach(true); val top = open.filter { (c, r) -> r < rows - 4 && floor[r * cols + c].toInt() == 0 && ways[r * cols + c] }
             if (top.isNotEmpty()) for (i in 0 until if (special == 11) 5 else 2) {
                 var best = top[0]; var bd = -1.0
                 for (k in 0 until 12) { val p = rand.pick(top); val d = sheds.firstOrNull()?.let { hypot((p.first - it.c).toDouble(), (p.second - it.r).toDouble()) } ?: 9.0; if (d > bd && sheds.none { it.c == p.first && it.r == p.second }) { bd = d; best = p } }

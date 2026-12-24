@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.5 - 2026-12-24
+- Fixed: on square and wide screens, stage 10 could shut your tank in at the bottom. Every stage now has a way from your base to all enemy gates that doesn't depend on a bridge.
+- Prisoners are only held where your tank can get to them.
+
 ## 0.19.4 - 2026-12-24
 - On square and wide screens, the two corners under the on-screen buttons are closed off, so no tank, supply drop or prisoner ends up under your thumbs. Tall screens keep the buttons below the battlefield.
 - Snow is now a short, light flurry now and then over the holidays. It never falls on maps with rain or sandstorms.

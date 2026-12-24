@@ -62,7 +62,7 @@ class RubbleGuard(val platform: Platform, private val dpOverride: Float = 0f) : 
     }
     /** The field that suits this screen. Also closes the corners under the buttons, for the map about to start. */
     private fun World.fit() = wantSize().also { val (c, r) = wantCorner(it); cornerC = c; cornerR = r }
-    private fun World.fits() = wantSize().let { it == cols to rows && wantCorner(it) == cornerC to cornerR }
+    private fun World.fits() = wantSize().let { it == cols to rows && wantCorner(it) == cornerC to cornerR && (cornerC == 0 || wayOut == 1) }
     /** With a controller connected there are no buttons, so the field can use the whole screen. [buttons] measures as if they were there. */
     private fun measure(buttons: Boolean = !padOn) {
         top = Gdx.graphics.safeInsetTop / dp; side = max(Gdx.graphics.safeInsetLeft, Gdx.graphics.safeInsetRight) / dp
