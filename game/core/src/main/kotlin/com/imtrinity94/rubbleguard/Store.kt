@@ -34,6 +34,7 @@ class Store {
         if (paint !in PAINTS.indices) paint = 1
         if (diff !in DIFFICULTY) diff = "medium"
         open = open.coerceIn(1, MAPS.size); medals = medals.coerceAtLeast(0)
+        while (open < MAPS.size && starsOf(open) and 1 != 0) open++ // maps added since
         if (best > 0 || open > 1) veteran = 1
     }
 }
@@ -69,6 +70,6 @@ val TROPHIES = listOf(
     Trophy("fortress_breaker", "Fortress Breaker", "Destroy a Fortress.", 1, "fortress") { it.stat("forts") },
     Trophy("no_one_left_behind", "No One Left Behind", "Bring 50 prisoner groups home.", 50, "shed_open") { it.stat("rescued") },
     Trophy("tank_graveyard", "Tank Graveyard", "Destroy 2500 enemy tanks.", 2500, "drop_strike") { it.stat("kills") },
-    Trophy("colossus_down", "Colossus Down", "Clear map 16 and end the war.", 1, "miner") { it.starsOf(16) and 1 },
-    Trophy("highly_decorated", "Highly Decorated", "Earn all 48 mission stars.", 48, "drop_armour") { it.starTotal() },
+    Trophy("colossus_down", "Colossus Down", "Clear map 16 and bring down the Iron Colossus.", 1, "miner") { it.starsOf(16) and 1 },
+    Trophy("highly_decorated", "Highly Decorated", "Earn 48 mission stars.", 48, "drop_armour") { it.starTotal() },
     Trophy("the_goat", "The Goat", "Find the prisoner nobody expected.", 1, "goat", true, feat("goat")))

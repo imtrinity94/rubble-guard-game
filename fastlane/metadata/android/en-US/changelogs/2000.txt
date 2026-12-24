@@ -1,0 +1,4 @@
+* 34 new maps: the campaign now has 50 in five acts
+* Ghost ambushes, bomb truck convoys, enemy monsters and more Fortresses
+* The map list is split into acts
+* Map 16 can no longer end without the Iron Colossus

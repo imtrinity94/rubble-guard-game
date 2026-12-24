@@ -34,7 +34,7 @@ class Screens(private val g: RubbleGuard) {
     private val s get() = g.store
     private var redo: () -> Unit = {}
     private val pages = ArrayList<Table>() // the pages open on top of the menu, last one in front
-    private var pickedMap = 0; private var picked = Battle.MAPS
+    private var pickedMap = 0; private var shownAct = 0; private var picked = Battle.MAPS
     private val sw get() = g.sw
     private val sh get() = g.sh
     private val wide get() = !g.tallScreen
@@ -107,7 +107,7 @@ class Screens(private val g: RubbleGuard) {
     private fun battles() = page("Choose a battle") {
         for (b in Battle.entries) {
             val shut = b != Battle.MAPS && s.veteran == 0
-            add(Plate(ui, "btn") { picked = b; if (b == Battle.MAPS || b == Battle.ANGEL) { pickedMap = min(s.open, MAPS.size); maps() } else if (b == Battle.DAILY) launch() else maps() }.apply {
+            add(Plate(ui, "btn") { picked = b; if (b == Battle.MAPS || b == Battle.ANGEL) { pickedMap = min(s.open, MAPS.size); shownAct = actOf(pickedMap); maps() } else if (b == Battle.DAILY) launch() else maps() }.apply {
                 pad(8f, 10f, 12f, 14f); add(tankImage(b.picture)).size(74f); val t = Table().apply { add(ui.text(b.title, 21, face = "stencil")).growX().row(); add(ui.text(if (shut) "Finish your first battle to open this." else b.text, 15, SOFT, wrap = true)).growX(); best(b)?.let { row(); add(ui.text(it, 14, GOLD, "bold")).growX() } }
                 add(t).growX().padLeft(10f); add(ui.image(if (shut) "sym_lock" else "sym_play", DIM)).size(20f).padLeft(8f); off = shut
             }).padBottom(9f).row()
@@ -117,9 +117,11 @@ class Screens(private val g: RubbleGuard) {
     private fun launch() { val b = g.battle; val go = { closePages(); g.launch(picked, pickedMap.coerceAtLeast(1)) }; if (b != null) card("Leave the saved battle?", "${where(b)}. Starting a new battle ends that one.", "Start new battle", "Keep it", go) else go() }
     private fun maps(): Unit = page(picked.title, foot = Table().apply { add(ui.button(if (picked == Battle.MAPS || picked == Battle.ANGEL) "Start map $pickedMap" else "Start", "main", 24) { launch() }).growX().height(64f) }) {
         if (picked == Battle.MAPS || picked == Battle.ANGEL) {
-            val per = if (sw > 560) 8 else 4
-            add(Table().apply { defaults().growX().uniformX().height(70f).pad(3f); for (n in 1..MAPS.size) { val open = n <= s.open; val on = n == pickedMap
-                add(Plate(ui, if (on) "on" else "btn") { pickedMap = n; swapPage(::maps) }.apply { pad(4f, 2f, 9f, 2f); if (open) add(ui.text("$n", 23, if (on) NIGHT else INK, "stencil")).row() else add(ui.image("sym_lock")).size(20f).padBottom(4f).row(); add(starRow(s.starsOf(n), 14f, on)); off = !open }); if (n % per == 0) row() } }).row()
+            val per = if (sw > 560) 6 else 4; val from = if (shownAct == 0) 1 else ACTS[shownAct - 1].last + 1
+            add(Table().apply { defaults().growX().uniformX().height(46f).pad(3f); for (i in ACTS.indices) add(ui.button("${i + 1}", if (i == shownAct) "on" else "btn") { shownAct = i; swapPage(::maps) }) }).row()
+            add(ui.text("Act ${shownAct + 1}: ${ACTS[shownAct].name}", 19, GOLD, "stencil")).padTop(8f).padBottom(4f).row()
+            add(Table().apply { defaults().growX().uniformX().height(70f).pad(3f); for (n in from..ACTS[shownAct].last) { val open = n <= s.open; val on = n == pickedMap
+                add(Plate(ui, if (on) "on" else "btn") { pickedMap = n; swapPage(::maps) }.apply { pad(4f, 2f, 9f, 2f); if (open) add(ui.text("$n", 23, if (on) NIGHT else INK, "stencil")).row() else add(ui.image("sym_lock")).size(20f).padBottom(4f).row(); add(starRow(s.starsOf(n), 14f, on)); off = !open }); if ((n - from + 1) % per == 0) row() } }).row()
             val (a, b) = STORY[(pickedMap.coerceAtLeast(1) - 1) % STORY.size]
             add(ui.panel("slot").apply { add(ui.text(a, 22, face = "stencil")).growX().row(); add(ui.text(b, 16, SOFT, wrap = true)).growX().row(); add(ui.text(conditions(pickedMap), 15, GOLD, wrap = true)).growX().padTop(4f) }).padTop(10f).row()
         } else add(ui.panel("slot").apply { add(tankImage(picked.picture)).size(110f); add(ui.text(picked.text, 17, SOFT, wrap = true)).growX().padLeft(12f) }).row()
@@ -127,7 +129,7 @@ class Screens(private val g: RubbleGuard) {
         add(Table().apply { defaults().growX().uniformX().height(54f).pad(3f); for ((k, d) in DIFFICULTY) add(ui.button(d.name, if (s.diff == k) "on" else "btn") { s.diff = k; g.save(); swapPage(::maps) }) }).padTop(4f).row()
         val d = DIFFICULTY.getValue(s.diff); add(ui.text("${d.lives + (s.ups["spare"] ?: 0)} tanks, a supply drop from every ${d.drop}${if (d.drop == 3) "rd" else "th"} enemy, ${(d.points * 100).toInt()}% points.", 15, SOFT, wrap = true)).padTop(6f)
     }
-    private fun conditions(n: Int) = listOfNotNull(when (n % 4) { 0 -> "Night"; 2 -> "Rain"; 3 -> "Sandstorms"; else -> "Clear skies" }, when (n) { 9 -> "Angel crew helps at the start"; 11 -> "Five prisoner sheds"; 12 -> "The dam will burst"; 13 -> "Mines on the road"; 14 -> "The lights will fail"; 15 -> "Artillery"; 16 -> "The Iron Colossus"; else -> null }).joinToString("  ·  ")
+    private fun conditions(n: Int) = listOfNotNull(when (n % 4) { 0 -> "Night"; 2 -> "Rain"; 3 -> "Sandstorms"; else -> "Clear skies" }, *PIECES[(n.coerceAtLeast(1) - 1) % MAPS.size].map { PIECE_TEXT[it] }.toTypedArray()).joinToString("  ·  ")
     private fun starRow(bits: Int, size: Float, onLight: Boolean = false) = Table().apply { for (i in 0..2) add(ui.image("sym_star", if (i < Integer.bitCount(bits)) (if (onLight) Color.valueOf("b9770c") else GOLD) else Color(.5f, .46f, .42f, .4f))).size(size).pad(1f) }
 
     /* ---- garage ---- */
@@ -237,17 +239,16 @@ class Screens(private val g: RubbleGuard) {
 
     /** After a battle: stars land one by one, the score counts up. */
     fun result(first: Boolean) {
-        redo = { result(false) }; val w = g.world; val won = w.won; val end = w.special == 16 && won; val half = w.special == 8 && won
+        redo = { result(false) }; val w = g.world; val won = w.won; val act = if (won && w.daily == 0) ACTS.find { it.last == w.special } else null
         base {
             touchable = Touchable.enabled; background = art.pic("white").tint(Color(.05f, .045f, .04f, .7f))
             split(420f, {
-                add(ui.title(if (end) "VICTORY" else if (half) "THE VALLEY HOLDS" else if (won) (if (w.daily != 0) "DAILY CLEARED" else "MAP CLEARED") else if (w.relay) "OUT OF TANKS" else "RELAY LOST", 35, if (won) GOLD else WARN).apply { wrap = true }).growX().row()
+                add(ui.title(if (act != null) act.title else if (won) (if (w.daily != 0) "DAILY CLEARED" else "MAP CLEARED") else if (w.relay) "OUT OF TANKS" else "RELAY LOST", 35, if (won) GOLD else WARN).apply { wrap = true }).growX().row()
                 if (won && g.missions != null) {
                     val ms = g.missions!!; add(Table().apply { for ((i, m) in ms.withIndex()) { val st = Image(art.pic("sym_star"), Scaling.fit); st.setColor(if (m.done) GOLD else Color(.4f, .37f, .34f, .5f)); add(st).size(if (i == 1) 78f else 62f).pad(4f); if (m.done) { val to = st.color.cpy(); st.color.a = 0f; st.setOrigin(Align.center); st.addAction(Actions.sequence(Actions.delay(.45f + i * .32f), Actions.run { st.setOrigin(st.width / 2, st.height / 2); st.setScale(2.6f); g.play("clang") }, Actions.parallel(Actions.color(to, .1f), Actions.scaleTo(1f, 1f, .2f, Interpolation.pow3In)))) } } }).padTop(8f).row()
                     for (m in ms) add(Table().apply { add(ui.image(if (m.done) "sym_check" else "sym_star", if (m.done) GOLD else Color(.5f, .46f, .42f, .5f))).size(17f); add(ui.text(m.text, 16, if (m.done) INK else DIM)).padLeft(8f).growX() }).growX().padTop(4f).row()
                 }
-                if (end) add(ui.text("The Iron Colossus has fallen and the Iron Pact has surrendered. Prisoners brought home: ${w.homeTotal}. The 7th Rubble Guard will be remembered.", 16, SOFT, wrap = true)).growX().padTop(8f).row()
-                if (half) add(ui.text("Reinforcements have reached the relay. Prisoners brought home: ${w.homeTotal}. Now we take the fight to them.", 16, SOFT, wrap = true)).growX().padTop(8f).row()
+                if (act != null) add(ui.text("${act.text} Prisoners brought home: ${w.homeTotal}.", 16, SOFT, wrap = true)).growX().padTop(8f).row()
                 val n = ui.text("0", 44, INK, "bold", align = Align.center); n.addAction(object : com.badlogic.gdx.scenes.scene2d.Action() { var t = 0f; override fun act(d: Float): Boolean { t += d; n.setText("%,d".format((w.score * Interpolation.pow2Out.apply(min(1f, t / .9f))).toInt())); return t > .9f } })
                 add(ui.text("SCORE", 14, DIM, "bold", align = Align.center)).growX().padTop(12f).row(); add(n).growX().padTop(-6f).row()
                 val best = if (w.daily != 0) s.daily?.best ?: 0 else if (w.extreme) s.extremeBest else if (w.god) s.godBest else if (w.horde) s.hordeBest else if (w.angelMode) s.angelBest else s.best

@@ -7,7 +7,8 @@
 - **Map 13, Minefield:** 10 mines are already laid when the map starts.
 - **Map 14, Floodlights:** after 40% of the enemies have arrived, the lights go out (the map turns to night) and four ghost tanks join the queue.
 - **Map 15, Artillery Ridge:** an artillery gun appears on the ridge 10 seconds in, and again every 25 seconds while none is on the field.
-- **Map 16, The Colossus:** once every tank is destroyed, the Iron Colossus (the Fortress) rolls in. Destroy it to win the war.
+- **Map 16, The Colossus:** once every tank is destroyed, the Iron Colossus (the Fortress) rolls in. Destroy it to free the valley.
+- **Maps 28 and 40 (Android):** a Fortress comes at the end. **Map 50, The Last Guard:** two of them, one after the other. Destroy both to win the war.
 
 ## Easter eggs
 - **Golden paint:** tap the flag next to the title 5 times within 3 seconds. A Gold paint appears free in the Garage.

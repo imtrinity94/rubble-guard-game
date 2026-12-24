@@ -24,7 +24,7 @@ import kotlin.math.sin
 
 enum class Mode { LOADING, INTRO, TITLE, PLAY, PAUSE, CLEAR, OVER }
 enum class Battle(val title: String, val text: String, val picture: String) {
-    MAPS("Campaign", "16 maps, from the yard to the Colossus. Three stars on each.", "hero"),
+    MAPS("Campaign", "50 maps in five acts, from the yard to the Iron Capital. Three stars on each.", "hero"),
     HORDE("Last stand", "Endless waves of up to 12 tanks. You start with the level 4 gun and stone walls.", "hero3"),
     GOD("God mode", "Drive a triple-gun monster tank. An enemy monster closes every wave.", "monster"),
     EXTREME("Extreme mode", "Four guns and a platinum base, against monsters, artillery and the Fortress.", "extreme"),

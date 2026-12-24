@@ -108,9 +108,9 @@ class BattleView(private val art: Art) {
     private fun tall(v: Int) = v == BRICK || v == STEEL || v == STONE || v == TITAN
 
     private fun paintGround() = into(ground!!) {
-        dirtyGround = false; marks.clear(); val w = world; val r = Random(w.stage * 31 + if (w.horde) 5 else 0); val n = (w.stage - 1) % 16
-        val tex = art.tex(if (w.horde) "ground_steelyard" else when (n) { 2, 6, 10, 14 -> "ground_dust"; 1, 3, 5, 11, 13 -> "ground_asphalt"; 7, 8, 12, 15 -> "ground_steelyard"; else -> "ground_yard" })
-        val ox = r.nextFloat(); batch.setColor(Color.WHITE); batch.draw(tex, 0f, 0f, W, H, ox, 0f, ox + W / 512, H / 512)
+        dirtyGround = false; marks.clear(); val w = world; val r = Random(w.stage * 31 + if (w.horde) 5 else 0); val n = (w.stage - 1) % MAPS.size; val act = if (w.horde) 0 else actOf(n + 1)
+        val tex = art.tex(if (w.horde) "ground_steelyard" else if (act == 2) listOf("ground_dust", "ground_yard")[n % 2] else if (act == 3) listOf("ground_asphalt", "ground_yard", "ground_asphalt")[n % 3] else if (act == 4) listOf("ground_steelyard", "ground_asphalt")[n % 2] else when (n) { 2, 6, 10, 14 -> "ground_dust"; 1, 3, 5, 11, 13 -> "ground_asphalt"; 7, 8, 12, 15 -> "ground_steelyard"; else -> "ground_yard" })
+        val ox = r.nextFloat(); batch.color = when (act) { 2 -> Color(1f, .94f, .84f, 1f); 3 -> Color(.8f, .93f, 1f, 1f); 4 -> Color(1f, .85f, .82f, 1f); else -> Color.WHITE }; batch.draw(tex, 0f, 0f, W, H, ox, 0f, ox + W / 512, H / 512)
         // a road down the middle, stripes at the gates and round the base
         ink(Color.WHITE, .8f); var y = 100f; while (y < H - 190) { put("dash", w.bx + 32f, y, 26f); y += 128 }
         ink(Color.WHITE, .62f); for (c in w.doors()) put("hazard", c * T + 32f, 32f, 64f); for (c in -2..2) put("hazard", w.bx + 32f + c * 64, H - 132, 64f)

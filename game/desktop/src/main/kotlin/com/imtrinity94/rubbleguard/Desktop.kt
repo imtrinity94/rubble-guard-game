@@ -40,7 +40,7 @@ fun main(a: Array<String>) {
                     "key" -> { input.keyDown(Input.Keys.valueOf(v)); input.keyUp(Input.Keys.valueOf(v)) }
                     "hold" -> input.keyDown(Input.Keys.valueOf(v)); "let" -> input.keyUp(Input.Keys.valueOf(v))
                     "launch" -> { val (b, m) = v.split(","); game.launch(Battle.valueOf(b), m.toInt()) }
-                    "take" -> game.world.take(v); "win" -> { game.world.queue.clear(); game.world.tanks.removeAll { it.foe } }; "lose" -> { game.world.relay = false; game.world.endIn = 5; game.world.won = false }
+                    "day" -> game.world.night = false; "take" -> game.world.take(v); "win" -> { game.world.queue.clear(); game.world.tanks.removeAll { it.foe } }; "lose" -> { game.world.relay = false; game.world.endIn = 5; game.world.won = false }
                     "refit" -> game.prepareRefit(); "quit" -> Gdx.app.exit(); "say" -> println("$frame ${game.mode} t=${game.world.t} stage=${game.world.stage} tanks=${game.world.tanks.size} score=${game.world.score} size=${game.world.cols}x${game.world.rows} fps=${Gdx.graphics.framesPerSecond}")
                 }
             }

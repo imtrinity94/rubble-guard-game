@@ -11,8 +11,8 @@ android {
         applicationId = "com.imtrinity94.rubbleguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1905
-        versionName = "0.19.5"
+        versionCode = 2000
+        versionName = "0.20.0"
     }
 
     // The sideload key is in this repo, so anyone can sign with it. It is only for test builds.

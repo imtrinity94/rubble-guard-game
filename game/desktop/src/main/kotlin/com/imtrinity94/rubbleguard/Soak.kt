@@ -22,9 +22,9 @@ object Soak {
         return seen
     }
     /** Closing the corners under the buttons must never cut off a gate, a shed or any other place. */
-    private fun corners() {
+    private fun corners(part: Int, parts: Int) {
         var maps = 0; var opened = 0
-        for (cols in 13..27 step 2) for (rows in 11..if (cols == 13) 23 else 16) for (cc in 0..min(6, (cols shr 1) - 3)) for (cr in (if (cc == 0) 0..0 else 2..(rows * .4f).toInt())) for (n in 0..16) {
+        for (cols in 13..27 step 2) for (rows in 11..if (cols == 13) 23 else 16) for (cc in 0..min(6, (cols shr 1) - 3)) for (cr in (if (cc == 0) 0..0 else 2..(rows * .4f).toInt())) for (n in 0..MAPS.size) if (n % parts == part) {
             fun make(c: Int, r: Int) = World().apply { horde = n == 0; cornerC = c; cornerR = r; fresh(max(1, n), cols to rows) }
             val free = drive(make(0, 0)); val w = make(cc, cr); val now = drive(w); maps++; opened += w.opened
             val lost = free.filter { (x, y) -> it(w, x, y) && (x to y) !in now }
@@ -36,10 +36,23 @@ object Soak {
         println("Checked $maps closed-corner maps, $opened tiles opened")
     }
     private fun it(w: World, x: Int, y: Int) = listOf(-31 to -31, 31 to -31, -31 to 31, 31 to 31).none { (a, b) -> w.inCorner((x + a) / T, (y + b) / T) } && x % 64 == 32 && y % 64 == 32
+    /** Maps that end with a Fortress can't be won before it has come and gone, and an act's last map leads on to the next. */
+    private fun endings() {
+        for ((map, want) in listOf(1 to 0, 16 to 1, 28 to 1, 40 to 1, 49 to 0, 50 to 2)) {
+            var over = false; val w = World(); w.show = object : Show { override fun finished() { over = true } }; w.fresh(map, 13 to 15); w.lives = 99; var seen = 0; var n = 0
+            while (!over && n++ < 20000) {
+                w.queue.clear(); w.bossDue = 0; w.tanks.removeAll { it.foe }; w.step(); w.relay = true
+                if (w.fortress != null && w.fortress!!.y > 100) { seen++; w.fortress = null }
+            }
+            check(over && w.won && seen == want) { "map $map ended with $seen Fortresses instead of $want" }
+        }
+        println("Endings are right")
+    }
     @JvmStatic fun main(a: Array<String>) {
-        corners()
+        if (a.getOrNull(2) != "maps" && (a.getOrNull(0) ?: "0") == "0") endings()
+        val part = a.getOrNull(0)?.toInt() ?: 0; val parts = a.getOrNull(1)?.toInt() ?: 1; if (a.getOrNull(2) == "maps") { corners(part, parts); return }; if (parts == 1) corners(0, 1)
         var ends = 0; var wins = 0; var folds = 0; val powers = DROPS + "extreme"
-        for (kind in Battle.entries) for (map in 1..if (kind == Battle.MAPS || kind == Battle.ANGEL) 16 else 4) {
+        for (kind in Battle.entries) for (map in 1..if (kind == Battle.MAPS || kind == Battle.ANGEL) MAPS.size else 4) if (map % parts == part) {
             var w = World(); val name = "$kind $map"; w.diffKey = listOf("easy", "medium", "hard").random(); w.angelMode = kind == Battle.ANGEL; w.extreme = kind == Battle.EXTREME; w.god = kind == Battle.GOD || w.extreme; w.horde = kind == Battle.HORDE || w.god
             var over = false; val show = object : Show { override fun finished() { over = true } }; w.show = show
             fun corner(size: Pair<Int, Int>) = size.also { (c, r) -> val on = chance(.7f); w.cornerC = if (on) Random.nextInt(1, (c shr 1) - 2) else 0; w.cornerR = if (on) Random.nextInt(1, (r * .4f).toInt() + 1) else 0 }

@@ -1,7 +1,7 @@
 Rubble Guard is a free top-down tank game. Enemy tanks are rolling through the yard, and you are the last crew guarding the radio relay. Hold the walls, bring the prisoners home, and take on the Fortress.
 
 <b>Play</b>
-* 16 maps with a story, three missions each, night, rain, sandstorms, ice and mud
+* 50 maps in five acts with a story, three missions each, night, rain, sandstorms, ice and mud
 * Last stand: endless waves
 * God mode: a monster tank with three guns
 * Extreme mode: four guns against artillery, monsters and the Fortress

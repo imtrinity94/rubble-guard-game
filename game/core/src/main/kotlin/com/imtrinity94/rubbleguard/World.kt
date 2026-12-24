@@ -99,7 +99,7 @@ class World {
     var sheds = mutableListOf<Shed>(); var mines = mutableListOf<Mine>(); var strikes = mutableListOf<Strike>()
     var wreck: Wreck? = null; var plane: Plane? = null; var fortress: Fortress? = null; var dam: Dam? = null
     var t = 0; var made = 0; var tries = 0; var spawnIn = 40; var jam = 0; var fort = 0; var titan = 0; var bossDue = 0; var frozen = 0
-    var fortDue = false; var fortIn = 0; var carry = 0; var mapDeaths = 0; var mapSaved = 0; var strikeDue = 0; var dark = false; var colossus = false
+    var fortDue = false; var fortIn = 0; var carry = 0; var mapDeaths = 0; var mapSaved = 0; var strikeDue = 0; var dark = false; var colossus = false; var forts = 0; var monsters = 0
     var specIn = 240; var artyAt = 0; var waveBoss = 0; var back = 0; var relay = true; var endIn = 0; var won = false
     var night = false; var weather = ""; var storm = 0; var stormIn = 900; var ring0 = 0; var startCount = 10
     var xt = 0; var xwave = 0; var xkills = 0; var bossIn = 0
@@ -119,8 +119,13 @@ class World {
     fun hovers(t: Tank) = if (t.hero) hover > 0 else t.hover > 0
     val mapsMode get() = !horde && !demo
     val left get() = queue.size + tanks.count { it.foe }
-    /** Which hand-made map this is, 1 to 16, in the map-based modes only; the set pieces hang off this. */
+    /** Which hand-made map this is, from 1, in the map-based modes only; the set pieces hang off this. */
     val special get() = if (!horde && !god && !demo) (stage - 1) % MAPS.size + 1 else 0
+    private fun has(piece: String) = special > 0 && piece in PIECES[special - 1]
+    /** How far past the first 16 maps this is; enemies get a little stronger along the way. */
+    private fun late(n: Int) = if (horde || demo) 0 else (min(n, MAPS.size) - 16).coerceAtLeast(0)
+    /** Fortresses this map still has to send. It can't be won before. */
+    private val fortsOwed get() = (if (has("twins")) 2 else if (has("colossus") || has("fortress")) 1 else 0) - max(forts, if (colossus) 1 else 0)
     val modeName get() = if (daily != 0) "Daily challenge" else if (extreme) "Extreme mode" else if (god) "God mode" else if (horde) "Last stand" else if (angelMode) "Angel mode" else "Maps"
 
     fun say(s: String) = sayTwo(s, "", 110)
@@ -158,11 +163,12 @@ class World {
     private fun loadMap(n: Int) {
         val m = if (horde) HORDE_MAP else MAPS[(n - 1) % MAPS.size]
         grid.fill(0); wear.fill(0); val wood = mutableListOf<Int>(); val open = doors()
-        // maps are drawn as 7 x 15 halves; taller fields repeat rows, wider fields mirror outwards
+        // maps are drawn as 7 x 15 halves, or 13 x 15 whole; taller fields repeat rows, wider fields mirror outwards
         for (r in 0 until rows) for (c in 0 until cols) {
             val d = abs(c - mid); val row = m[if (r == 0) 0 else if (r >= rows - 2) 15 - rows + r else 1 + (r - 1) % 12]
-            var k = row[if (d < 7) 6 - d else (d - 7) % 7]
-            if ((c > mid) != (d > 6)) k = when (k) { '[' -> ']'; ']' -> '['; else -> k }
+            val whole = row.length > 7; val far = if (d < 7) 0 else (d - 7) % 7
+            var k = if (!whole) row[if (d < 7) 6 - d else far] else row[if (d < 7) 6 + c - mid else if (c < mid) far else 12 - far]
+            if (if (whole) d > 6 else (c > mid) != (d > 6)) k = when (k) { '[' -> ']'; ']' -> '['; else -> k }
             val x = c * T; val y = r * T
             if (r == 0 && c in open || r == rows - 1 && (c == mid - 2 || c == mid)) continue
             when (k) {
@@ -240,7 +246,7 @@ class World {
         // prisoner sheds: two per map in the map-based modes
         if (mapsMode) {
             val ways = reach(true); val top = open.filter { (c, r) -> r < rows - 4 && floor[r * cols + c].toInt() == 0 && ways[r * cols + c] }
-            if (top.isNotEmpty()) for (i in 0 until if (special == 11) 5 else 2) {
+            if (top.isNotEmpty()) for (i in 0 until if (has("sheds")) 5 else 2) {
                 var best = top[0]; var bd = -1.0
                 for (k in 0 until 12) { val p = rand.pick(top); val d = sheds.firstOrNull()?.let { hypot((p.first - it.c).toDouble(), (p.second - it.r).toDouble()) } ?: 9.0; if (d > bd && sheds.none { it.c == p.first && it.r == p.second }) { bd = d; best = p } }
                 sheds += Shed(best.first * T + 32f, best.second * T + 32f)
@@ -264,8 +270,8 @@ class World {
             armour = max(200, up("armour") * 300); if (monster) hp = MONSTER_HP; speed = (if (fast) FAST else 2.5f) * (1 + .06f * up("engine")) }
     }
     private fun makeQueue(n: Int): MutableList<String> {
-        val total = ((if (horde) 20 + n * 10 else min(24, 10 + n * 2)) * d.count).roundToInt(); val hard = min(5, if (horde) n + 1 else n - 1)
-        return MutableList(total) { val r = Random.nextFloat(); if ((horde || n >= 3) && chance(.1f)) "ghost" else if (r < .08f * hard) "heavy" else if (r < .16f * hard) "gunner" else if (r < .16f * hard + .28f) "scout" else "line" }
+        val total = ((if (horde) 20 + n * 10 else min(24, 10 + n * 2) + late(n) / 4) * d.count).roundToInt(); val hard = min(5, if (horde) n + 1 else n - 1) + late(n) * .03f
+        return MutableList(total) { val r = Random.nextFloat(); if ((horde || n >= 3) && chance(if (has("ghosts")) .4f else .1f)) "ghost" else if (r < .08f * hard) "heavy" else if (r < .16f * hard) "gunner" else if (r < .16f * hard + .28f) "scout" else "line" }
     }
 
     /** A new game. Set the mode first. */
@@ -275,7 +281,7 @@ class World {
     }
     fun startDaily(size: Pair<Int, Int>) {
         val seed = today(); val rand = SeededRandom(seed.toLong()); daily = seed; horde = false; god = false; angelMode = false
-        val map = 1 + (rand.next() * MAPS.size).toInt(); dailyNight = rand.next() < .35; dailyWeather = listOf("", "rain", "sand")[(rand.next() * 3).toInt()]; val lv = (rand.next() * 3).toInt()
+        val map = 1 + (rand.next() * DAILY_MAPS).toInt(); dailyNight = rand.next() < .35; dailyWeather = listOf("", "rain", "sand")[(rand.next() * 3).toInt()]; val lv = (rand.next() * 3).toInt()
         fresh(map, size); level = lv; entry = entry?.copy(level = lv)
     }
     fun startStage(n: Int, size: Pair<Int, Int>) {
@@ -284,7 +290,7 @@ class World {
         entry = Entry(score, lives, level, fast, mon, gunUps, xt, crew, saved, homeTotal, angelLost)
         wreck = null; rescued = false; stage = n; tanks.clear(); shells.clear(); drop = null; queue = makeQueue(n); made = 0; tries = 0; spawnIn = 40; jam = 0; fort = 0
         titan = if (xt > 0) xt else if (god) TITAN_TIME else 0; bossDue = 0; frozen = 0; mines.clear(); strikes.clear(); fortress = null; fortDue = false; carry = 0; mapDeaths = 0; mapSaved = 0
-        plane = null; strikeDue = 0; dark = false; colossus = false; dam = null; sigT = 0; specIn = 240; artyAt = 0; waveBoss = 0; back = 0; relay = true; endIn = 0; t = 0; noteT = 0
+        plane = null; strikeDue = 0; dark = false; colossus = false; forts = 0; monsters = 0; dam = null; sigT = 0; specIn = 240; artyAt = 0; waveBoss = 0; back = 0; relay = true; endIn = 0; t = 0; noteT = 0
         if (horde) level = 3
         setSize(size.first, size.second)
         night = !demo && (if (daily != 0) dailyNight else !horde && n % 4 == 0)
@@ -293,9 +299,9 @@ class World {
         if (!demo && angelMode && !angelLost) spawnAngel(bx + 2 * T + 32f, by + 32f, 0, true)
     }
     private fun setupSpecial() {
-        if (special == 9 && !angelMode) spawnAngel(bx + 2 * T + 32f, by + 32f, 1800, false)
-        if (special == 13) {
-            val rand = SeededRandom(1313); val open = mutableListOf<Pair<Int, Int>>()
+        if (has("angel") && !angelMode) spawnAngel(bx + 2 * T + 32f, by + 32f, 1800, false)
+        if (has("mines")) {
+            val rand = SeededRandom(special * 101L); val open = mutableListOf<Pair<Int, Int>>()
             for (r in 3 until rows - 4) for (c in 0 until cols) if (abs(c - mid) > 1 && tileFree(c, r)) open += c to r
             repeat(10) { if (open.isNotEmpty()) { val (c, r) = open.removeAt((rand.next() * open.size).toInt()); mines += Mine(c * T + 32f, r * T + 32f, 0) } }
         }
@@ -516,8 +522,8 @@ class World {
     /** Where a missile is: it climbs out of the gun, arcs over and falls on the red circle. x, y, size, and its shadow's x, y. */
     fun missileAt(q: Strike, life: Float): FloatArray { val u = 1 - life / 120; val up = sin(PI * u).toFloat(); val x = q.sx + (q.x - q.sx) * u; val y = q.sy + (q.y - q.sy) * u; return floatArrayOf(x, y - up * 210, 1 + up * .35f, x, y) }
     private fun ridge(): List<Pair<Float, Float>> { val shut = doors(); return (0 until cols).flatMap { c -> (0..1).filter { !(it == 0 && c in shut) }.map { c * T + 32f to it * T + 32f } } }
-    private fun addSpecial() {
-        val k = listOf("arty", "miner", "bomb").filter { count(it) == 0 && (it != "arty" || t >= artyAt) }.randomOrNull() ?: return
+    private fun addSpecial(only: String? = null) {
+        val k = only ?: listOf("arty", "miner", "bomb").filter { count(it) == 0 && (it != "arty" || t >= artyAt) }.randomOrNull() ?: return
         val (x, y) = (if (k == "arty") ridge() else doors().map { it * T + 32f to 32f }).filter { (x, y) -> !solid(x, y) && !blocked(x, y, SZ + 4) }.randomOrNull() ?: return
         tanks += newTank(k, x, y, 2).apply { cool = if (k == "arty") 120 else 60 }; if (k == "bomb") { say("Bomb truck"); sound("alarm") }
     }
@@ -617,14 +623,19 @@ class World {
     /* ---- set pieces ---- */
     private fun specialStep() {
         val sp = special; if (sp == 0 || endIn > 0) return
-        if (sp == 9 && !angelMode && t == 240) sayTwo("Angel crew rolls with you", "For the first 30 seconds.", 170)
+        if (has("angel") && !angelMode && t == 240) sayTwo("Angel crew rolls with you", "For the first 30 seconds.", 170)
         // easter egg: wait 5 seconds in the top-left corner of map 1
         if (sp == 1 && !sig) hero?.let { if (it.x < 70 && it.y < 70) { if (++sigT == 300) { sig = true; score += 500; sayTwo("Built by imtrinity94", "Thanks for playing, Sergeant.", 220); sound("win") } } else sigT = 0 }
-        if (sp == 12) damStep()
+        if (has("dam")) damStep()
         val part = { p: Float -> kotlin.math.ceil(startCount * p).toInt() }
-        if (sp == 14 && !dark && made >= part(.4f)) { dark = true; night = true; repeat(4) { queue.add(0, "ghost") }; sayTwo("They cut the floodlights", "Ghost tanks inbound.", 200); sound("alarm"); show.shake(8f) }
-        if (sp == 15 && t % 1500 == 600 && count("arty") == 0) spawnArty()
-        if (sp == 16 && !colossus && queue.isEmpty() && bossDue == 0 && tanks.none { it.foe }) { colossus = true; fortDue = true; fortIn = 240; sayTwo("The Iron Colossus", "Their last weapon. Bring it down.", 240); sound("alarm"); show.shake(12f) }
+        if (has("dark") && !dark && made >= part(.4f)) { dark = true; night = true; repeat(4) { queue.add(0, "ghost") }; sayTwo("They cut the floodlights", "Ghost tanks inbound.", 200); sound("alarm"); show.shake(8f) }
+        if (has("arty") && queue.isNotEmpty() && t % 1500 == 600 && count("arty") == 0) spawnArty()
+        if (has("trucks") && queue.isNotEmpty() && t % 1300 == 700 && count("bomb") == 0) addSpecial("bomb")
+        if (has("boss") && monsters < 2 && made >= part(if (monsters == 0) .4f else .85f)) { monsters++; bossDue++; sayTwo("Enemy monster", "Three guns. Aim for its side.", 170); sound("alarm") }
+        if (fortsOwed > 0 && queue.isEmpty() && bossDue == 0 && !fortDue && fortress == null && tanks.none { it.foe }) {
+            val again = colossus; colossus = true; forts++; fortDue = true; fortIn = 240; sound("alarm"); show.shake(12f)
+            if (has("colossus")) sayTwo("The Iron Colossus", "Their last weapon. Bring it down.", 240) else sayTwo(if (again) "One more Fortress" else "Fortress incoming", if (again) "This is the last one." else "Break its guns, one by one.", 240)
+        }
     }
     // map 12: halfway through, the dam cracks, then bursts; the flood sinks enemy tanks and drains after 25 seconds
     private fun damStep() {
@@ -684,12 +695,12 @@ class World {
         if (xt > 0 && !extreme && fortress == null && --xt == 0) endExtreme(); extremeStep(); specialStep()
         if (back > 0 && --back == 0) { if (blocked(bx - 2 * T + 32f, by + 32f)) back = 10 else spawnHero() }
         if (bossDue > 0) { val x = doors().random() * T + 32f; if (!blocked(x, 32f, SZ + 4)) { bossDue--; tanks += newTank("boss", x, 32f, 2).apply { speed *= d.speed; carrier = true; hp = if (xt > 0) min(15, 3 + 3 * xwave) else MONSTER_HP; max = hp } } }
-        val foes = tanks.count { it.foe && !KINDS.getValue(it.kind).special }; val cap = (if (horde) min(12, 7 + stage) else min(6, 3 + (stage + 1 shr 1))) + d.cap; val gates = doors()
+        val foes = tanks.count { it.foe && !KINDS.getValue(it.kind).special }; val cap = (if (horde) min(12, 7 + stage) else min(6, 3 + (stage + 1 shr 1)) + late(stage) / 17) + d.cap; val gates = doors()
         if (queue.isNotEmpty() && foes < cap && --spawnIn <= 0) {
             val x = gates[(made + tries) % gates.size] * T + 32f
             if (!blocked(x, 32f, SZ + 4)) {
                 tanks += newTank(queue.removeAt(0), x, 32f, 2).apply { speed *= (1 + min(.25f, (stage - 1) * .02f)) * d.speed; carrier = made % d.drop == d.drop - 1 }; made++
-                spawnIn = ((if (horde) max(22, 50 - stage * 4) else max(70, 170 - stage * 8)) * d.gap).toInt()
+                spawnIn = ((if (horde) max(22, 50 - stage * 4) else max(70 - late(stage) / 2, 170 - stage * 8)) * d.gap).toInt()
             } else { spawnIn = if (horde) 6 else 20; if (horde) tries++ }
         }
         for (t in tanks.toList()) {
@@ -714,7 +725,7 @@ class World {
         shells.removeAll { it.dead }
         if (god && endIn == 0 && queue.isEmpty() && waveBoss != stage) { waveBoss = stage; if (xt == 0) { bossDue++; say("Monster tank"); sound("alarm") } }
         if (horde && endIn == 0 && queue.isEmpty() && bossDue == 0 && !fortDue && fortress == null && foes < 4 && (!god || xt > 0 || count("boss") == 0)) { stage++; if (stage == 10 && !god) feat("last_one_standing"); queue = makeQueue(stage); say("Wave $stage"); sound("win") }
-        if (endIn == 0 && queue.isEmpty() && bossDue == 0 && !fortDue && fortress == null && tanks.none { it.foe }) { endIn = 110; won = true; sound("win") }
+        if (endIn == 0 && queue.isEmpty() && bossDue == 0 && !fortDue && fortress == null && fortsOwed <= 0 && tanks.none { it.foe }) { endIn = 110; won = true; sound("win") }
         if (endIn > 0 && --endIn == 0) show.finished()
     }
     private fun fly(s: Shell) {

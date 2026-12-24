@@ -24,7 +24,7 @@ val DY = intArrayOf(-1, 0, 1, 0)
 
 // Each row lists columns 0-6; columns 7-12 are the mirror image.
 // # brick  - top half  _ bottom half  [ left half  ] right half  S steel  ~ water  T trees
-val MAPS = listOf(
+private val FIRST_MAPS = listOf(
     listOf(".......",".##.T.#",".#..T.#","....T..","S.###.-","..#....",".-#.~~.","....~~#","#.-....","#...##.","..S.#..",".##...-",".#..T..","...#T..","......."),
     listOf("..T....",".TT.##.",".T..#..","...S#.#","~~....#","~~.##..","...#..S",".#...#.",".##.T#.","....TT.","S.#..T.","..##...",".#..-.-",".#.....","......."),
     listOf(".......","#S#.#[.","#...#..","#.#...S","..#~~~.","T......","TT.###.","T..#..#","..S#...","#....~~","##.#.~~","...#...",".#..#.-",".#.....","......."),
@@ -43,6 +43,10 @@ val MAPS = listOf(
     listOf(".......",".S.S.S.",".......","#.#.#.#",".......",".#...#.","...#...","T.#.#.T","TT...TT",".#.S.#.","...#...","#.....#","..#.#.-",".#.....","......."),
     listOf("...S...",".#...#.",".#.S.#.","...#...","S#...#S","...~...",".#.~.#.","...~...","S.#.#.S","...#...",".#...#.","#..S..#","..#..-.",".#.....",".......")
 )
+/** Every map of the campaign. A row has 7 letters (half, mirrored) or 13 (the whole width). */
+val MAPS = FIRST_MAPS + STAGES.map { it.rows }
+/** The daily challenge draws from the first 16, the same maps as on the website. */
+const val DAILY_MAPS = 16
 val HORDE_MAP = listOf(".......",".......",".##..T.",".#..TT.","....T..","..S...#",".......","~~..##.","~~.....","....S..",".##....",".#...#.","...T...","..TT...",".......")
 
 class Kind(val speed: Float, val hp: Int, val shell: Float, val points: Int, val special: Boolean = false)
@@ -74,9 +78,10 @@ val UPGRADES = listOf(
     Upgrade("powder", "Gunpowder", "Your shells fly 8% faster per level.", listOf(4, 7)),
     Upgrade("spare", "Spare tank", "Start every game with one more tank.", listOf(10)))
 
-val STORY = listOf("The Yard" to "They took the bridge at dawn. Hold here.", "Rain Line" to "The storm hides them. Listen for their engines.", "Sand and Steel" to "Our scouts are in those sheds. Bring them back.",
+private val FIRST_STORY = listOf("The Yard" to "They took the bridge at dawn. Hold here.", "Rain Line" to "The storm hides them. Listen for their engines.", "Sand and Steel" to "Our scouts are in those sheds. Bring them back.",
     "Blackout" to "The power's cut. Fight by the light of your guns.", "The Crossing" to "The river is theirs. Take it back.", "Iron Rain" to "They've brought artillery. Keep moving.",
     "The Long Night" to "No one is coming tonight. It's just us.", "Last Relay" to "If the relay falls, the valley falls. Hold.",
     "Counterattack" to "Reinforcements are here. Now we push.", "Broken Bridges" to "They blew the bridges behind them. Find a way across.", "Camp Seven" to "Our people are held here. Every shed. Every one.",
     "The Dam" to "Quiet up there. Too quiet.", "Minefield" to "They mined the road. Watch where you drive.", "Floodlights" to "Keep the floodlights on. Whatever happens.",
     "Artillery Ridge" to "Their guns are on the ridge. Keep moving.", "The Colossus" to "This is where it ends.")
+val STORY = FIRST_STORY + STAGES.map { it.name to it.line }

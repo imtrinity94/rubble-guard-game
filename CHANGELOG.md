@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.0 - 2026-12-24
+- Android: 34 new maps, for a campaign of 50 in five acts. New are "The Long Road" (17-28), "The Drowned City" (29-40) and "The Iron Capital" (41-50), each with its own ground, story lines and three missions per map. If you have cleared map 16, map 17 is open.
+- New set pieces: ghost tank ambushes, bomb truck convoys, enemy monsters in the campaign, and a Fortress at the end of acts three and four. The last map has two.
+- The map list is split into acts.
+- Fixed: map 16 could end without the Iron Colossus when your shell destroyed the last tank.
+- The daily challenge still uses the first 16 maps, the same as the website.
+
 ## 0.19.5 - 2026-12-24
 - Fixed: on square and wide screens, stage 10 could shut your tank in at the bottom. Every stage now has a way from your base to all enemy gates that doesn't depend on a bridge.
 - The closed corners under the buttons are smaller, so there is more room to drive, and a button fades while your tank is close to it.
